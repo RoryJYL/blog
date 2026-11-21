@@ -1,4 +1,4 @@
-import { Icon } from '@iconify/react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/tailwind-utils'
 
@@ -57,9 +57,9 @@ function AdjacentLink({
           !isPrevious && 'sm:justify-end',
         )}
       >
-        {isPrevious && <Icon icon="lucide:arrow-left" className="size-3.5" />}
+        {isPrevious && <ArrowLeft className="size-3.5" />}
         <span>{isPrevious ? '上一篇' : '下一篇'}</span>
-        {!isPrevious && <Icon icon="lucide:arrow-right" className="size-3.5" />}
+        {!isPrevious && <ArrowRight className="size-3.5" />}
       </div>
       <div className="mt-2 line-clamp-1 text-sm font-medium text-primary/90 transition-colors group-hover:text-primary">
         {item.title}

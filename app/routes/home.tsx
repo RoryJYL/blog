@@ -1,5 +1,5 @@
-import { Icon } from '@iconify/react'
 import { Link } from 'react-router'
+import { EmailIcon, GithubIcon, SteamIcon } from '@/components/icons'
 import { Button } from '@/components/ui/button'
 import { pageMeta } from '@/lib/meta'
 import { cn } from '@/lib/tailwind-utils'
@@ -35,7 +35,7 @@ export default function Home() {
                 target="_blank"
                 rel="noreferrer"
               >
-                <Icon icon="mdi:github" />
+                <GithubIcon />
                 <span>GitHub</span>
               </Link>
             </Button>
@@ -46,7 +46,7 @@ export default function Home() {
                 target="_blank"
                 rel="noreferrer"
               >
-                <Icon icon="mdi:steam" />
+                <SteamIcon />
                 <span>Steam</span>
               </Link>
             </Button>
@@ -57,7 +57,7 @@ export default function Home() {
                 target="_blank"
                 rel="noreferrer"
               >
-                <Icon icon="mdi:email" />
+                <EmailIcon />
                 <span>Email</span>
               </Link>
             </Button>

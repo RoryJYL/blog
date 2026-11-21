@@ -1,4 +1,4 @@
-import { Icon } from '@iconify/react'
+import { CheckDecagramIcon, SteamIcon } from '@/components/icons'
 import { cn } from '@/lib/tailwind-utils'
 
 export interface AchievementSummaryIconProps
@@ -19,7 +19,7 @@ export function AchievementSummaryIcon({
       className={cn('flex items-center gap-1 font-500', className)}
       {...props}
     >
-      <Icon icon="mdi:steam" className="text-foreground" />
+      <SteamIcon className="text-foreground" />
       <span>{count.toLocaleString()}</span>
     </div>
   )
@@ -43,7 +43,7 @@ export function PerfectGamesIcon({
       className={cn('flex items-center gap-1 font-500', className)}
       {...props}
     >
-      <Icon icon="mdi:check-decagram" className="text-[#66c0f4]" />
+      <CheckDecagramIcon className="text-[#66c0f4]" />
       <span>{count.toLocaleString()}</span>
     </div>
   )

@@ -1,4 +1,4 @@
-import { Icon } from '@iconify/react'
+import { TrophySolidIcon } from '@/components/icons'
 import type { TrophyType } from '@/lib/playstation-types'
 import { cn } from '@/lib/tailwind-utils'
 
@@ -39,7 +39,7 @@ export function TrophyIcon({
       {...props}
     >
       {type === 'default' ? (
-        <Icon icon="icon-park-solid:trophy" className="text-foreground" />
+        <TrophySolidIcon className="text-foreground" />
       ) : (
         <span className="relative size-5 shrink-0">
           <TrophyIconImage type={type} className="object-contain" />

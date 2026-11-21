@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { Icon } from '@iconify/react'
 import {
   AnimatePresence,
   motion,
@@ -9,6 +8,7 @@ import {
   useScroll,
   useTransform,
 } from 'motion/react'
+import { CloseCircleIcon } from '@/components/icons'
 import { useOutsideClick } from '@/hooks/use-outside-click'
 import type { Game, TrophyDetail } from '@/lib/playstation-types'
 import { usePlaystationStore } from '../playstation-store-provider'
@@ -90,7 +90,7 @@ export default function PlayStationTrophyCardList({
                 className="flex absolute top-2 right-2 items-center justify-center h-6 w-6 z-100 cursor-pointer"
                 onClick={() => setActive(null)}
               >
-                <Icon icon="mdi:close-circle" className="h-full w-full" />
+                <CloseCircleIcon className="h-full w-full" />
               </motion.button>
               <ListCard active={active} id={id} />
             </motion.div>

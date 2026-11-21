@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Icon } from '@iconify/react'
+import { ChevronUp, TextAlignJustify } from 'lucide-react'
 import {
   Sheet,
   SheetContent,
@@ -44,11 +44,7 @@ export default function GoTop({ toc }: GoTopProps) {
                 'hover:text-sky-500 transition-colors',
               )}
             >
-              <Icon
-                icon="lucide:align-justify"
-                className="h-6 w-6"
-                aria-hidden="true"
-              />
+              <TextAlignJustify className="h-6 w-6" aria-hidden="true" />
             </button>
           </SheetTrigger>
           <SheetContent
@@ -79,7 +75,7 @@ export default function GoTop({ toc }: GoTopProps) {
           showTop ? 'opacity-100' : 'opacity-0 pointer-events-none',
         )}
       >
-        <Icon icon="lucide:chevron-up" className="h-6 w-6" />
+        <ChevronUp className="h-6 w-6" />
       </button>
     </div>
   )
