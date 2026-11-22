@@ -197,3 +197,39 @@ button[data-rmiz-btn-unzoom] {
 .prose h6 {
   scroll-margin-top: 15vh;
 }
+
+/*
+  Shiki 双主题：颜色变量由构建产物写在 <pre> 上，
+  这里把它们应用到实际颜色；因为用了 defaultColor: false，不需要 !important。
+*/
+.prose pre.shiki {
+  background-color: var(--shiki-light-bg);
+  color: var(--shiki-light);
+  border: 1px solid var(--border);
+}
+
+.prose pre.shiki span {
+  color: var(--shiki-light);
+}
+
+.dark .prose pre.shiki {
+  background-color: var(--shiki-dark-bg);
+  color: var(--shiki-dark);
+}
+
+.dark .prose pre.shiki span {
+  color: var(--shiki-dark);
+}
+
+/* 行内代码：去掉 typography 默认的反引号，改成带底色的胶囊 */
+.prose code::before,
+.prose code::after {
+  content: none;
+}
+
+.prose :not(pre) > code {
+  background-color: var(--muted);
+  border-radius: 0.3em;
+  padding: 0.15em 0.35em;
+  font-weight: 500;
+}

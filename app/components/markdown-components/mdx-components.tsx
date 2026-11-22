@@ -9,7 +9,5 @@ export const mdxComponents: MDXComponents = {
   a: Anchor,
   img: ImageZoom,
   pre: Pre,
-  code: ({ children, className }) => {
-    return <Code className={className}>{children}</Code>
-  },
+  code: Code,
 }

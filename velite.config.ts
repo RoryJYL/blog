@@ -1,3 +1,4 @@
+import rehypeShiki from '@shikijs/rehype'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeSlug from 'rehype-slug'
 import { context, defineConfig, s } from 'velite'
@@ -93,6 +94,21 @@ export default defineConfig({
     rehypePlugins: [
       rehypeSlug,
       [rehypeAutolinkHeadings, { behavior: 'append' }],
+      // 构建期高亮：客户端不跑高亮器，明暗主题由 CSS 变量切换。
+      // 具体样式见 app/globals.css 里的 .shiki 规则。
+      [
+        // biome-ignore lint/suspicious/noExplicitAny: Velite 打包的 unified 类型和插件自身的声明对不上
+        rehypeShiki as any,
+        {
+          themes: { light: 'github-light', dark: 'github-dark' },
+          defaultColor: false,
+          fallbackLanguage: 'text',
+          onFallback: ({ requestedLanguage }: { requestedLanguage: string }) =>
+            console.warn(
+              `[shiki] 未知语言 "${requestedLanguage}"，按纯文本处理`,
+            ),
+        },
+      ],
     ],
   },
 })
