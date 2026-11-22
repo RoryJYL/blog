@@ -51,7 +51,8 @@ export function PostList({ currentSlug }: { currentSlug?: string }) {
             <Button
               variant="link"
               className={cn(
-                'p-0 h-9 justify-start',
+                'p-0 h-auto min-h-9 py-1.5 justify-start',
+                'whitespace-normal break-words text-left leading-snug font-normal',
                 'hover:no-underline',
                 'text-primary/70 hover:text-primary',
                 currentSlug === info.slug && 'text-primary',

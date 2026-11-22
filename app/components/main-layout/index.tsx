@@ -15,9 +15,9 @@ export default function MainLayout({ left, main, right }: MainLayoutProps) {
         'xl:grid-cols-balanced-wide',
       )}
     >
-      <div className="order-0">{main}</div>
-      <aside className="-order-1">{left}</aside>
-      <aside className="order-1 hidden xl:block">{right}</aside>
+      <div className="order-0 min-w-0">{main}</div>
+      <aside className="-order-1 min-w-0">{left}</aside>
+      <aside className="order-1 hidden min-w-0 xl:block">{right}</aside>
     </div>
   )
 }
