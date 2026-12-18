@@ -10,5 +10,5 @@ routes = [{ pattern = "blog.rorytech.com", custom_domain = true }]
 directory = "./build/client"
 # 未命中的路径由边缘返回 404.html（带完整站点外壳），状态码是真正的 404
 not_found_handling = "404-page"
-# 站点的规范 URL 不带尾斜杠（和现网 Pages 一致）；默认的 auto-trailing-slash 会把 /posts 307 到 /posts/
+# 站点的规范 URL 不带尾斜杠，避免将 /posts 重定向到 /posts/。
 html_handling = "drop-trailing-slash"
