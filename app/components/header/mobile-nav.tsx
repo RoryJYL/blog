@@ -23,17 +23,14 @@ export function MobileNav() {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [open])
 
-  // 打开时锁住滚动，否则模糊层后面的页面会跟着滚
+  // 只锁 body。同时锁 html 会让 body 成为吸顶导航的滚动容器。
   useEffect(() => {
     if (!open) return
-    const { body, documentElement } = document
+    const { body } = document
     const bodyOverflow = body.style.overflow
-    const htmlOverflow = documentElement.style.overflow
     body.style.overflow = 'hidden'
-    documentElement.style.overflow = 'hidden'
     return () => {
       body.style.overflow = bodyOverflow
-      documentElement.style.overflow = htmlOverflow
     }
   }, [open])
 
@@ -65,7 +62,7 @@ export function MobileNav() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.15, ease: 'easeOut' }}
-              className="absolute inset-x-0 top-full z-120 border-y bg-background py-3 px-4 shadow-lg"
+              className="absolute inset-x-0 top-full z-2 border-y border-foreground/5 bg-background py-3 px-4 shadow-lg"
             >
               <nav aria-label="站点导航" className="flex flex-col">
                 {navLinks.map((link) => (
@@ -96,8 +93,7 @@ export function MobileNav() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15, ease: 'easeOut' }}
-            // header 高度 56px（py-2 + h-10），模糊层从 header 下方铺满视口
-            className="fixed inset-x-0 top-14 bottom-0 z-[110] bg-[rgba(10,10,12,0.6)] backdrop-blur-[4px] md:hidden"
+            className="fixed inset-x-0 top-14 bottom-0 z-1 bg-[rgba(10,10,12,0.6)] backdrop-blur-[4px] md:hidden"
           />
         )}
       </AnimatePresence>

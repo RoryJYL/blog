@@ -7,8 +7,8 @@ import { navLinks } from './nav-links'
 
 export function Header() {
   return (
-    <nav className="relative py-2 px-4 xl:px-0 bg-background">
-      <div className="mx-auto flex items-center xl:max-w-7xl md:max-w-5xl">
+    <nav className="sticky top-0 z-2 h-14 px-4 xl:px-0 bg-background border-b border-foreground/5">
+      <div className="mx-auto flex h-full items-center xl:max-w-7xl md:max-w-5xl">
         <h1 className="font-medium px-2">
           <Link to="/">{SITE_TITLE}</Link>
         </h1>

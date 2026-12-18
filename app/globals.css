@@ -195,7 +195,7 @@ button[data-rmiz-btn-unzoom] {
 .prose h4,
 .prose h5,
 .prose h6 {
-  scroll-margin-top: 15vh;
+  scroll-margin-top: max(4rem, 15vh);
 }
 
 /*

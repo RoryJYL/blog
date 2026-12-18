@@ -37,7 +37,7 @@ export default function Post() {
     <>
       <MainLayout
         left={
-          <div className="hidden md:block md:sticky md:top-6">
+          <div className="hidden md:block md:sticky md:top-18">
             <Card className="p-6">
               <TableOfContents toc={toc} />
             </Card>

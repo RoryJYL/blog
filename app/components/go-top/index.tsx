@@ -30,8 +30,8 @@ export default function GoTop({ toc }: GoTopProps) {
   }, [])
 
   return (
-    // 必须低于 Sheet 遮罩的 z-50，否则抽屉打开时按钮浮在遮罩上方却点不动
-    <div className={cn('fixed bottom-4 right-7 z-40 space-y-2')}>
+    // 浮动按钮低于吸顶导航，打开移动菜单时由遮罩覆盖。
+    <div className={cn('fixed bottom-4 right-7 z-1 space-y-2')}>
       {toc && (
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
