@@ -97,11 +97,20 @@ export default function PlayStationTrophyCardList({
           </div>
         ) : null}
       </AnimatePresence>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div
+        data-game-list="playstation"
+        className="grid grid-cols-1 md:grid-cols-2 gap-4"
+      >
         {games.map((game) => (
           <motion.div
             layoutId={`card-${game.npCommunicationId}-${id}`}
             key={`card-${game.npCommunicationId}-${id}`}
+            data-game-id={game.npCommunicationId}
+            data-completed-at={game.completedAt ?? ''}
+            data-earned={Object.values(game.earnedTrophies).reduce(
+              (total, n) => total + n,
+              0,
+            )}
             onClick={() => setActive(game)}
             className="flex gap-2 border rounded-md p-4 items-center cursor-pointer"
           >
@@ -148,7 +157,7 @@ export default function PlayStationTrophyCardList({
                 </motion.div>
               </div>
               <div className="text-sm text-muted-foreground">
-                {game.earnedDate.split('T')[0]}
+                {game.completedAt?.split('T')[0] ?? '白金时间未知'}
               </div>
             </div>
           </motion.div>
@@ -218,9 +227,13 @@ function ListCard({ active, id }: { active: Game; id: string }) {
           exit={{ opacity: 0 }}
           className="h-fit pb-2 flex flex-col items-start gap-4 overflow-auto"
         >
-          {active.trophyDetails.trophies.map((trophy) => (
+          {active.trophyDetails?.trophies.map((trophy) => (
             <TrophyItem key={trophy.trophyId} trophy={trophy} />
-          ))}
+          )) ?? (
+            <div className="text-sm text-muted-foreground py-4">
+              奖杯详情暂不可用。
+            </div>
+          )}
         </motion.div>
       </motion.div>
     </>

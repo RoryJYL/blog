@@ -16,6 +16,7 @@ export interface SteamGame {
   iconUrl: string
   playtimeMinutes: number
   lastPlayed: string
+  completedAt?: string | null
   earnedAchievements: number
   totalAchievements: number
   achievementDetails?: {

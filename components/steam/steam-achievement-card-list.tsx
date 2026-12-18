@@ -93,11 +93,17 @@ export default function SteamAchievementCardList({
           </div>
         ) : null}
       </AnimatePresence>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div
+        data-game-list="steam"
+        className="grid grid-cols-1 md:grid-cols-2 gap-4"
+      >
         {games.map((game) => (
           <motion.div
             layoutId={`steam-card-${game.appId}-${id}`}
             key={`steam-card-${game.appId}-${id}`}
+            data-game-id={game.appId}
+            data-completed-at={game.completedAt ?? ''}
+            data-earned={game.earnedAchievements}
             onClick={() => setActive(game)}
             className="flex max-[450px]:flex-col max-[450px]:items-start gap-2 border rounded-md p-4 items-center cursor-pointer"
           >
@@ -130,6 +136,7 @@ export default function SteamAchievementCardList({
                 </motion.div>
               </div>
               <div className="text-sm text-muted-foreground">
+                {game.completedAt?.split('T')[0] ?? '全成就时间未知'} ·{' '}
                 {formatPlaytime(game.playtimeMinutes)}
               </div>
             </div>

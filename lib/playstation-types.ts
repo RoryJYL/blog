@@ -11,11 +11,12 @@ export interface Game {
   title: string
   iconUrl: string
   earnedDate: string
+  completedAt?: string | null
   earnedTrophies: TrophyCount
   platform: Platform
   progress: number
   npCommunicationId: string
-  trophyDetails: {
+  trophyDetails?: {
     trophies: TrophyDetail[]
     updatedAt: string
   }

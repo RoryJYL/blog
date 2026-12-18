@@ -1,11 +1,6 @@
+import { gameProfile } from './game-profile'
 import type { ProfileSummary } from './playstation-types'
 
-export async function getPlayStationProfile(): Promise<ProfileSummary> {
-  const response = await fetch(`${process.env.PSN_API_URL}/api/profile-summary`)
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch PlayStation profile: ${response.status}`)
-  }
-
-  return response.json()
-}
+export const getPlayStationProfile = gameProfile<ProfileSummary>(
+  process.env.PSN_API_URL,
+)
