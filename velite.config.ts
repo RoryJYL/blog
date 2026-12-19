@@ -1,4 +1,5 @@
 import rehypeShiki from '@shikijs/rehype'
+import type { Root } from 'mdast'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeSlug from 'rehype-slug'
 import { context, defineConfig, s } from 'velite'
@@ -31,6 +32,23 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-CA', {
 })
 const displayDate = (iso: string) => DATE_FORMAT.format(new Date(iso))
 
+// 列表保留首段内的链接和行内代码，订阅源继续使用原来的纯文本摘要。
+function firstParagraph() {
+  return (tree: Root) => {
+    const paragraph = tree.children.find(
+      (node) =>
+        node.type === 'paragraph' &&
+        node.children.some((child) => child.type !== 'image'),
+    )
+    tree.children = tree.children.filter(
+      (node) =>
+        node === paragraph ||
+        node.type === 'definition' ||
+        node.type === 'mdxjsEsm',
+    )
+  }
+}
+
 export default defineConfig({
   root: 'content',
   // 校验失败直接让构建失败，而不是静默跳过文件
@@ -49,6 +67,7 @@ export default defineConfig({
           draft: s.boolean().default(false),
           slug: s.path().transform(stripDir('posts')),
           code: s.mdx(),
+          intro: s.mdx({ remarkPlugins: [firstParagraph] }),
         })
         .transform((post) => {
           const { file } = context()

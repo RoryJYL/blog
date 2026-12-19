@@ -3,7 +3,7 @@ import PS5Icon from '@/app/assets/icons/ps5.svg?react'
 import type { Platform } from '@/lib/playstation-types'
 import { cn } from '@/lib/tailwind-utils'
 
-interface PlatformIconProps extends React.HTMLAttributes<HTMLDivElement> {
+interface PlatformIconProps extends React.HTMLAttributes<HTMLSpanElement> {
   platform: Platform
 }
 
@@ -26,8 +26,8 @@ export function PlatformIcon({
   }
 
   return (
-    <div className={cn('p-1 w-10', className)} {...props}>
+    <span className={cn('p-1 w-10', className)} {...props}>
       {LogoIcon}
-    </div>
+    </span>
   )
 }

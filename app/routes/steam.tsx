@@ -16,7 +16,7 @@ export async function loader() {
     return null
   })
 
-  return { profile, apiUrl: process.env.STEAM_API_URL ?? '' }
+  return { profile, apiUrl: process.env.STEAM_PRESENCE_BASE_URL ?? '' }
 }
 
 export default function Steam() {

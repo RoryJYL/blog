@@ -1,6 +1,8 @@
+import { ArrowRight, Mail } from 'lucide-react'
 import { Link } from 'react-router'
-import { EmailIcon, GithubIcon, SteamIcon } from '@/components/icons'
-import { Button } from '@/components/ui/button'
+import { EdgeGallery } from '@/app/components/home/edge-gallery'
+import { GithubIcon, SteamIcon } from '@/components/icons'
+import { getRecentUpdates } from '@/lib/content'
 import { pageMeta } from '@/lib/meta'
 import { cn } from '@/lib/tailwind-utils'
 
@@ -9,61 +11,165 @@ export const meta = () =>
 
 export default function Home() {
   return (
-    <div className="px-4 min-h-[calc(100vh-56px-168px)] flex flex-col">
-      <div className="flex-1 space-y-2 mx-auto px-4 pt-4 pb-10 xl:max-w-7xl md:max-w-5xl flex flex-col justify-between">
-        <div className={cn('prose prose-slate dark:prose-invert max-w-none')}>
-          <h1 className="text-3xl font-bold mb-4">Hello, I'm Rory</h1>
-          <p>我是一个热爱游戏的软件工程师，欢迎来到我的博客。</p>
-          <p>在这里你可以找到一些可能对你有用的东西，以及我的碎碎念。</p>
-          <p>
-            你可以从这里开始：
-            <Link
-              to="/thoughts"
-              className="transition-opacity underline-offset-2 hover:opacity-75 dark:hover:opacity-85"
-            >
-              <span>絮语</span>
-            </Link>
-          </p>
-        </div>
-        <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">Find me at:</p>
-          <div className="flex gap-2">
-            <Button variant="outline" asChild className="text-base">
-              <Link
-                to="https://github.com/RoryJYL"
-                className="flex no-underline gap-1"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <GithubIcon />
-                <span>GitHub</span>
-              </Link>
-            </Button>
-            <Button variant="outline" asChild className="text-base">
-              <Link
-                to="https://steamcommunity.com/id/RoryJi"
-                className="flex no-underline gap-1"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <SteamIcon />
-                <span>Steam</span>
-              </Link>
-            </Button>
-            <Button variant="outline" asChild className="text-base">
-              <Link
-                to="mailto:rory@rorytech.com"
-                className="flex no-underline gap-1"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <EmailIcon />
-                <span>Email</span>
-              </Link>
-            </Button>
-          </div>
-        </div>
+    <div
+      className={cn(
+        'leading-[normal]',
+        '[&_em]:font-display [&_em]:font-normal',
+        '[&_em]:tracking-[-0.035em] [&_em]:text-link',
+        '[&_svg]:stroke-[1.6]',
+      )}
+    >
+      <section
+        className={cn(
+          'grid min-h-[clamp(320px,30vw,428px)]',
+          'grid-cols-[1fr_1fr] items-center',
+          'mobile:grid-cols-[1fr] mobile:gap-4',
+          'mobile:pt-(--content-top) mobile:pb-5',
+        )}
+      >
+        <Bio />
+        <EdgeGallery />
+      </section>
+      <RecentUpdates />
+    </div>
+  )
+}
+
+const socialLinks = [
+  { title: 'GitHub', href: 'https://github.com/RoryJYL', icon: GithubIcon },
+  {
+    title: 'Steam',
+    href: 'https://steamcommunity.com/id/RoryJi',
+    icon: SteamIcon,
+  },
+  { title: 'Email', href: 'mailto:rory@rorytech.com', icon: Mail },
+]
+
+function Bio() {
+  return (
+    <div className="pt-2 mobile:pt-0">
+      <h1
+        className={cn(
+          'text-[clamp(38px,4.5vw,60px)] leading-[1.16]',
+          'font-semibold tracking-[-0.01em] whitespace-nowrap',
+          'mobile:text-[clamp(32px,9.8vw,48px)]',
+        )}
+      >
+        Hello, I’m <em>Rory.</em>
+      </h1>
+      <p
+        className={cn(
+          'mt-5.5 mb-6',
+          'text-[clamp(16px,1.5vw,19px)] leading-[1.74] tracking-[0.035em]',
+          'mobile:mt-4 mobile:mb-2.75',
+          'mobile:text-[clamp(15px,4vw,17px)]',
+        )}
+      >
+        我是个爱打游戏的软件工程师。
+        <br />
+        这里有一些知识，也有我的碎碎念。
+      </p>
+      <div
+        className={cn(
+          'flex items-center gap-[clamp(22px,2.6vw,34px)]',
+          'text-[16px]',
+          'mobile:flex-wrap mobile:gap-[clamp(14px,6.5vw,32px)]',
+          'mobile:text-[15px]',
+        )}
+      >
+        {socialLinks.map(({ title, href, icon: Icon }) => (
+          <a
+            className={cn(
+              'flex min-h-11 items-center gap-[0.52em]',
+              'text-copy hover:text-emphasis',
+              'mobile:gap-[0.36em]',
+            )}
+            key={href}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Icon className="size-[1.2em]" /> {title}
+          </a>
+        ))}
       </div>
     </div>
+  )
+}
+
+function RecentUpdates() {
+  const updates = getRecentUpdates()
+  if (!updates.length) return null
+
+  return (
+    <section aria-labelledby="latest">
+      <h2
+        id="latest"
+        className={cn(
+          'border-b pb-3.5',
+          'text-[21px] leading-[1.45] font-medium tracking-[0.025em]',
+          'mobile:pb-2.5 mobile:text-[18px]',
+        )}
+      >
+        最近更新
+      </h2>
+      <ul>
+        {updates.map(({ type, title, url, displayDate }) => (
+          <li key={url}>
+            <Link
+              className={cn(
+                'group grid min-h-15.5',
+                'grid-cols-[clamp(70px,7vw,92px)_minmax(0,1fr)_auto_auto]',
+                'items-center border-b py-3',
+                'text-[clamp(16px,1.4vw,18px)] leading-[1.45]',
+                'text-copy hover:text-emphasis',
+                'mobile:grid-cols-[1fr_auto] mobile:gap-x-3 mobile:gap-y-1.5',
+                'mobile:py-3.5 mobile:text-[16px]',
+              )}
+              to={url}
+            >
+              <span
+                className={cn(
+                  'text-[0.9em] text-muted-foreground',
+                  'mobile:row-start-1 mobile:text-[13px]',
+                )}
+              >
+                {type}
+              </span>
+              <strong
+                className={cn(
+                  'font-medium tracking-[0.01em]',
+                  'mobile:col-span-full mobile:row-start-2 mobile:pr-8',
+                )}
+              >
+                {title}
+              </strong>
+              <time
+                className={cn(
+                  'ml-4.5 text-[14px] text-muted-foreground tabular-nums',
+                  'mobile:col-start-2 mobile:row-start-1',
+                  'mobile:ml-0 mobile:text-[13px]',
+                )}
+                dateTime={displayDate}
+              >
+                {displayDate.replaceAll('-', '.')}
+              </time>
+              <ArrowRight
+                aria-hidden="true"
+                className={cn(
+                  'ml-5.5 size-[1.2em]',
+                  'mobile:col-start-2 mobile:row-start-2',
+                  'mobile:w-4.5 mobile:justify-self-end',
+                  'motion-safe:transition-transform motion-safe:duration-200',
+                  'motion-safe:ease-[ease]',
+                  'motion-safe:group-hover:translate-x-1',
+                  'motion-safe:group-focus-visible:translate-x-1',
+                )}
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

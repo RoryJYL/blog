@@ -31,7 +31,7 @@ export default function GoTop({ toc }: GoTopProps) {
 
   return (
     // 浮动按钮低于吸顶导航，打开移动菜单时由遮罩覆盖。
-    <div className={cn('fixed bottom-4 right-7 z-1 space-y-2')}>
+    <div className={cn('fixed bottom-4 right-3 z-1 space-y-2')}>
       {toc && (
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
@@ -39,9 +39,10 @@ export default function GoTop({ toc }: GoTopProps) {
               type="button"
               aria-label="打开文章目录"
               className={cn(
-                'md:hidden cursor-pointer p-0',
-                'flex items-center justify-center w-10 h-10 bg-secondary rounded shadow-sm',
-                'hover:text-sky-500 transition-colors',
+                'min-[941px]:hidden cursor-pointer p-0',
+                'flex items-center justify-center w-10 h-10',
+                'bg-secondary rounded shadow-sm',
+                'text-muted-foreground hover:text-emphasis transition-colors',
               )}
             >
               <TextAlignJustify className="h-6 w-6" aria-hidden="true" />
@@ -70,8 +71,10 @@ export default function GoTop({ toc }: GoTopProps) {
         tabIndex={showTop ? 0 : -1}
         onClick={() => window.scrollTo(0, 0)}
         className={cn(
-          'flex items-center justify-center w-10 h-10 bg-secondary rounded shadow-sm',
-          'hover:text-sky-500 transition-[opacity,color] duration-200',
+          'flex items-center justify-center w-10 h-10',
+          'bg-secondary rounded shadow-sm',
+          'text-muted-foreground hover:text-emphasis',
+          'transition-[opacity,color] duration-200',
           showTop ? 'opacity-100' : 'opacity-0 pointer-events-none',
         )}
       >

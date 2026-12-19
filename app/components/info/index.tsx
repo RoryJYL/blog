@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { getTotalPostCount } from '@/lib/content'
+import { cn } from '@/lib/tailwind-utils'
 
 export function Info() {
   const totalPost = getTotalPostCount()
@@ -17,10 +18,18 @@ export function Info() {
       {/*  头像和信息 */}
       <Card className="p-6">
         <div className="space-y-2">
-          <div className="w-24 h-24 relative rounded-full overflow-hidden mx-auto">
+          <div
+            className={cn(
+              'w-24 h-24 relative',
+              'rounded-full overflow-hidden mx-auto',
+            )}
+          >
             {/* 头像 */}
             <img
-              className="absolute inset-0 h-full w-full object-cover scale-110 translate-x-[-2px] translate-y-[-3px]"
+              className={cn(
+                'absolute inset-0 h-full w-full object-cover',
+                'scale-110 translate-x-[-2px] translate-y-[-3px]',
+              )}
               src="/avatar-min.webp"
               alt="avatar"
             />

@@ -17,6 +17,18 @@ export const publishedThoughts: Thought[] = thoughts
   .filter((t) => !t.draft)
   .sort(byDateDesc)
 
+export function getRecentUpdates() {
+  return [...publishedPosts, ...publishedThoughts]
+    .sort(byDateDesc)
+    .slice(0, 3)
+    .map((item) => ({
+      type: 'category' in item ? '文章' : '絮语',
+      title: item.title,
+      url: item.url,
+      displayDate: item.displayDate,
+    }))
+}
+
 /** 返回分页的文章 */
 export function getPosts(page = 1, pageSize = POST_PAGE_SIZE) {
   const start = Math.max(0, (page - 1) * pageSize)

@@ -8,7 +8,7 @@ export interface TrophyIconImageProps
   count?: number
 }
 
-export interface TrophyIconProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface TrophyIconProps extends React.HTMLAttributes<HTMLSpanElement> {
   /**
    * The type of trophy
    */
@@ -34,19 +34,16 @@ export function TrophyIcon({
   ...props
 }: TrophyIconProps) {
   return (
-    <div
-      className={cn('flex items-center gap-1 font-500', className)}
-      {...props}
-    >
+    <span className={cn('flex items-center gap-1', className)} {...props}>
       {type === 'default' ? (
         <TrophySolidIcon className="text-foreground" />
       ) : (
-        <span className="relative size-5 shrink-0">
+        <span className="relative size-[1.45em] shrink-0">
           <TrophyIconImage type={type} className="object-contain" />
         </span>
       )}
       {count && <span>{count.toLocaleString()}</span>}
-    </div>
+    </span>
   )
 }
 

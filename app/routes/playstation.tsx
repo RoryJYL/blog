@@ -16,7 +16,7 @@ export async function loader() {
     return null
   })
 
-  return { profile, apiUrl: process.env.PSN_API_URL ?? '' }
+  return { profile, apiUrl: process.env.PSN_PRESENCE_BASE_URL ?? '' }
 }
 
 export default function PlayStation() {

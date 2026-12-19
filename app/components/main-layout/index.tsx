@@ -1,23 +1,33 @@
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/tailwind-utils'
 
 type MainLayoutProps = {
-  left?: React.ReactNode
-  main: React.ReactNode
-  right?: React.ReactNode
+  main: ReactNode
+  right: ReactNode
 }
 
-export default function MainLayout({ left, main, right }: MainLayoutProps) {
+export default function MainLayout({ main, right }: MainLayoutProps) {
   return (
     <div
       className={cn(
-        'mx-auto px-4 pt-4 pb-6 xl:max-w-7xl md:max-w-5xl md:min-h-[calc(100vh-56px-168px)]',
-        'md:grid md:gap-x-4 md:grid-cols-narrow-wide',
-        'xl:grid-cols-balanced-wide',
+        'grid grid-cols-[minmax(0,1fr)_clamp(224px,23vw,288px)]',
+        'gap-x-[clamp(32px,3.6vw,48px)]',
+        'pt-(--content-top) pb-16',
+        'max-940:block mobile:pb-11',
       )}
     >
-      <div className="order-0 min-w-0">{main}</div>
-      <aside className="-order-1 min-w-0">{left}</aside>
-      <aside className="order-1 hidden min-w-0 xl:block">{right}</aside>
+      <div className="min-w-0">{main}</div>
+      <aside
+        className={cn(
+          'sticky top-[calc(var(--header-height)+var(--content-top))]',
+          'mt-1.5 max-h-[calc(100svh-var(--header-height)-48px)]',
+          'space-y-8 self-start',
+          'overflow-auto [scrollbar-width:thin]',
+          'max-940:hidden',
+        )}
+      >
+        {right}
+      </aside>
     </div>
   )
 }

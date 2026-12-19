@@ -1,4 +1,5 @@
 import { useParams } from 'react-router'
+import { WritingFeed } from '@/app/components/main-layout/writing-feed'
 import { Pagination } from '@/app/components/pagination'
 import { ThoughtCard } from '@/app/components/thought-card'
 import { getThoughts } from '@/lib/content'
@@ -14,7 +15,7 @@ export default function Thoughts() {
 
   return (
     <>
-      <div className="space-y-6 mb-6">
+      <WritingFeed title="絮语">
         {thoughts.map((thought) => (
           <ThoughtCard
             key={thought.slug}
@@ -22,7 +23,7 @@ export default function Thoughts() {
             href={thought.url}
           />
         ))}
-      </div>
+      </WritingFeed>
       <Pagination
         basePath="/thoughts"
         totalPages={totalPages}

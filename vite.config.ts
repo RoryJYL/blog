@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { reactRouter } from '@react-router/dev/vite'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, type ProxyOptions } from 'vite'
 import svgr from 'vite-plugin-svgr'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
@@ -17,9 +17,22 @@ const API_URLS = {
   },
 }
 
-export default defineConfig(({ mode }) => {
+function presenceProxy(target: string): ProxyOptions {
+  return {
+    target,
+    changeOrigin: true,
+    rewrite: () => '/api/presence',
+    bypass(req) {
+      if (req.method !== 'GET') return false
+      // 公开状态接口不需要浏览器发给 localhost 的凭据。
+      delete req.headers.cookie
+      delete req.headers.authorization
+    },
+  }
+}
+
+export default defineConfig(({ mode, command }) => {
   const isDev = mode === 'development'
-  // 开发环境默认调用本地 API；GAMER_API_SOURCE=remote（或 pnpm dev:remote）直接用线上 Worker
   const apiSource = isDev ? (process.env.GAMER_API_SOURCE ?? 'local') : 'remote'
 
   if (!(apiSource in API_URLS)) {
@@ -29,9 +42,24 @@ export default defineConfig(({ mode }) => {
   }
 
   const apiUrls = API_URLS[apiSource as keyof typeof API_URLS]
+  // 只有 dev:remote 的浏览器请求需要同源代理，服务端读取档案始终用绝对地址。
+  const proxyPresence = command === 'serve' && isDev && apiSource === 'remote'
+  const presenceBases = proxyPresence
+    ? { PSN: '/__psn', STEAM: '/__steam' }
+    : apiUrls
 
   return {
     plugins: [tailwindcss(), reactRouter(), svgr()],
+    server: {
+      proxy: proxyPresence
+        ? {
+            [`^${presenceBases.PSN}/api/presence$`]: presenceProxy(apiUrls.PSN),
+            [`^${presenceBases.STEAM}/api/presence$`]: presenceProxy(
+              apiUrls.STEAM,
+            ),
+          }
+        : undefined,
+    },
     resolve: {
       alias: {
         '@': root,
@@ -42,6 +70,10 @@ export default defineConfig(({ mode }) => {
       // 构建期常量，不是运行时配置
       'process.env.PSN_API_URL': JSON.stringify(apiUrls.PSN),
       'process.env.STEAM_API_URL': JSON.stringify(apiUrls.STEAM),
+      'process.env.PSN_PRESENCE_BASE_URL': JSON.stringify(presenceBases.PSN),
+      'process.env.STEAM_PRESENCE_BASE_URL': JSON.stringify(
+        presenceBases.STEAM,
+      ),
     },
   }
 })

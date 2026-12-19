@@ -1,16 +1,37 @@
 import type React from 'react'
 import { cn } from '@/lib/tailwind-utils'
 
-/**
- * 代码高亮由构建期的 Shiki 完成，这里只负责把属性原样透传。
- *
- * 注意：Shiki 会把 `--shiki-light` / `--shiki-dark` 这些 CSS 变量写在
- * `<pre>` 的 style 上，组件吞掉 className/style 高亮就会失效。
- */
 export function Code({ className, ...props }: React.ComponentProps<'code'>) {
-  return <code {...props} className={className} />
+  return (
+    <code
+      {...props}
+      className={cn(
+        'before:content-none after:content-none',
+        '[:not(pre)>&]:rounded-[0.3em] [:not(pre)>&]:bg-muted',
+        '[:not(pre)>&]:px-[0.35em] [:not(pre)>&]:py-[0.15em]',
+        '[:not(pre)>&]:font-medium',
+        className,
+      )}
+    />
+  )
 }
 
+// Shiki 在构建时把两套配色写入 pre 和 span 的 style 变量。
 export function Pre({ className, ...props }: React.ComponentProps<'pre'>) {
-  return <pre {...props} className={cn('whitespace-pre-wrap', className)} />
+  return (
+    <pre
+      {...props}
+      className={cn(
+        'max-w-full rounded-[4px] whitespace-pre-wrap',
+        '[&.shiki]:border',
+        '[&.shiki]:bg-(--shiki-light-bg)',
+        '[&.shiki]:text-(--shiki-light)',
+        '[&.shiki_span]:text-(--shiki-light)',
+        'dark:[&.shiki]:bg-(--shiki-dark-bg)',
+        'dark:[&.shiki]:text-(--shiki-dark)',
+        'dark:[&.shiki_span]:text-(--shiki-dark)',
+        className,
+      )}
+    />
+  )
 }

@@ -15,19 +15,16 @@ const STORAGE_KEY = 'theme'
  * 在首屏绘制前把 `dark` 类打上，否则深色模式会先闪一下白。
  * 放在 `<head>` 里同步执行，不能等到 hydration。
  */
-export const themeInitScript = `(function(){try{var t=localStorage.getItem('${STORAGE_KEY}')||'system';var dark=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);document.documentElement.style.colorScheme=dark?'dark':'light'}catch(e){}})()`
+export const themeInitScript = `(function(){try{var t=localStorage.getItem('${STORAGE_KEY}')||'system';var dark=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark)}catch(e){}})()`
 
 /** 切换主题时短暂禁用过渡，否则整页颜色会一起渐变 */
 function withoutTransitions(run: () => void) {
-  const style = document.createElement('style')
-  style.appendChild(
-    document.createTextNode('*,*::before,*::after{transition:none!important}'),
-  )
-  document.head.appendChild(style)
+  const root = document.documentElement
+  root.dataset.switchingTheme = ''
   run()
   // 强制一次样式计算，确保新旧颜色在同一次绘制里切换
-  window.getComputedStyle(style).opacity
-  requestAnimationFrame(() => style.remove())
+  window.getComputedStyle(root).opacity
+  requestAnimationFrame(() => delete root.dataset.switchingTheme)
 }
 
 function applyTheme(theme: Theme) {
@@ -38,7 +35,6 @@ function applyTheme(theme: Theme) {
 
   withoutTransitions(() => {
     document.documentElement.classList.toggle('dark', dark)
-    document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
   })
 }
 

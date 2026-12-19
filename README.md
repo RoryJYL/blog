@@ -22,8 +22,8 @@ pnpm run deploy  # wrangler deploy（pnpm deploy 是 pnpm 内建命令，必须�
 pnpm typecheck # react-router typegen + tsc --noEmit
 ```
 
-`pnpm dev` 默认连本地游戏 API（`localhost:8787` / `localhost:8788`）；
-`pnpm dev:remote` 直接连线上 Worker。
+`pnpm dev` 默认连本地游戏 API（`localhost:8787` / `localhost:8788`）。
+`pnpm dev:remote` 使用线上数据。服务端直接读取游戏档案，浏览器通过 Vite 同源代理获取在线状态。生产构建仍直连线上 Worker。
 
 ## 结构
 

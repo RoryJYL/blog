@@ -4,20 +4,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* 原布局的上限包含断点自身。 */
+@custom-variant max-940 (@media (width <= 940px));
+@custom-variant max-900 (@media (width <= 900px));
+@custom-variant mobile (@media (width <= 750px));
+@custom-variant max-560 (@media (width <= 560px));
+@custom-variant max-359 (@media (width <= 359px));
+
 @utility container {
-  margin-inline: auto;
-  padding-inline: 2rem;
+  @apply mx-auto px-8;
   @media (width >= --theme(--breakpoint-sm)) {
-    max-width: none;
+    @apply max-w-none;
   }
   @media (width >= 1400px) {
-    max-width: 1400px;
+    @apply max-w-[1400px];
   }
 }
 
 @theme inline {
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --color-copy: var(--copy);
+  --color-drawing: var(--drawing);
+  --color-link: var(--link);
+  --color-emphasis: var(--emphasis);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -61,9 +73,6 @@
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
 
-  --grid-template-columns-balanced-wide: 20fr 60fr 20fr;
-  --grid-template-columns-narrow-wide: 10fr 25fr;
-
   @keyframes accordion-down {
     from {
       height: 0;
@@ -82,45 +91,32 @@
   }
 }
 
-/*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
-}
-
 @layer base {
   :root {
-    scrollbar-gutter: stable;
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.141 0.005 285.823);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.141 0.005 285.823);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.141 0.005 285.823);
-    --primary: oklch(0.21 0.006 285.885);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.967 0.001 286.375);
-    --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: oklch(0.967 0.001 286.375);
-    --muted-foreground: oklch(0.552 0.016 285.938);
-    --accent: oklch(0.967 0.001 286.375);
-    --accent-foreground: oklch(0.21 0.006 285.885);
+    @apply scheme-light [scrollbar-gutter:stable] [--header-height:68px] mobile:[--header-height:64px];
+    --background: #fcfdff;
+    --foreground: #18202d;
+    --copy: #303c4b;
+    --link: #225fc6;
+    --emphasis: #050a12;
+    --line: #b7c5d9;
+    --drawing: #213d65;
+    --card: #fff;
+    --popover: #fff;
+    --primary: var(--foreground);
+    --secondary: #f0f4fa;
+    --muted: #f0f4fa;
+    --accent: #f0f4fa;
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --primary-foreground: var(--background);
+    --secondary-foreground: var(--foreground);
+    --muted-foreground: #5b687e;
+    --accent-foreground: var(--emphasis);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.92 0.004 286.32);
-    --input: oklch(0.92 0.004 286.32);
-    --ring: oklch(0.705 0.015 286.067);
+    --border: #dae1eb;
+    --input: var(--line);
+    --ring: var(--link);
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
@@ -138,24 +134,30 @@
   }
 
   .dark {
-    --background: oklch(0.141 0.005 285.823);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.21 0.006 285.885);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.21 0.006 285.885);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.92 0.004 286.32);
-    --primary-foreground: oklch(0.21 0.006 285.885);
-    --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.274 0.006 286.033);
-    --muted-foreground: oklch(0.705 0.015 286.067);
-    --accent: oklch(0.274 0.006 286.033);
-    --accent-foreground: oklch(0.985 0 0);
+    @apply scheme-dark;
+    --background: #13171e;
+    --foreground: #ebf1fa;
+    --copy: #d3dbe7;
+    --link: #85b8ff;
+    --emphasis: #fff;
+    --line: #506077;
+    --drawing: #d6e5ff;
+    --card: #1b222d;
+    --popover: #1b222d;
+    --primary: var(--foreground);
+    --secondary: #1d2530;
+    --muted: #1d2530;
+    --accent: #1d2530;
+    --card-foreground: var(--foreground);
+    --popover-foreground: var(--foreground);
+    --primary-foreground: var(--background);
+    --secondary-foreground: var(--foreground);
+    --muted-foreground: #a4b3c9;
+    --accent-foreground: var(--emphasis);
     --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.552 0.016 285.938);
+    --border: #343f4f;
+    --input: var(--line);
+    --ring: var(--link);
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
@@ -170,67 +172,36 @@
     --sidebar-border: oklch(1 0 0 / 10%);
     --sidebar-ring: oklch(0.552 0.016 285.938);
   }
-}
-@layer base {
+
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground;
+
+  a,
+  button {
+    @apply cursor-pointer [transition:color_0.18s];
+  }
+
+  a:hover,
+  button:hover {
+    @apply text-emphasis;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-solid outline-link outline-offset-4;
   }
 }
 
-/* 图片放大的浮层 */
-div[data-rmiz-modal-overlay="visible"] {
-  @apply bg-background/80;
+*,
+*::before,
+*::after {
+  @apply motion-reduce:duration-0;
 }
 
-button[data-rmiz-btn-unzoom] {
-  @apply hidden;
-}
-
-/* 滚动锚点 */
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4,
-.prose h5,
-.prose h6 {
-  scroll-margin-top: max(4rem, 15vh);
-}
-
-/*
-  Shiki 双主题：颜色变量由构建产物写在 <pre> 上，
-  这里把它们应用到实际颜色；因为用了 defaultColor: false，不需要 !important。
-*/
-.prose pre.shiki {
-  background-color: var(--shiki-light-bg);
-  color: var(--shiki-light);
-  border: 1px solid var(--border);
-}
-
-.prose pre.shiki span {
-  color: var(--shiki-light);
-}
-
-.dark .prose pre.shiki {
-  background-color: var(--shiki-dark-bg);
-  color: var(--shiki-dark);
-}
-
-.dark .prose pre.shiki span {
-  color: var(--shiki-dark);
-}
-
-/* 行内代码：去掉 typography 默认的反引号，改成带底色的胶囊 */
-.prose code::before,
-.prose code::after {
-  content: none;
-}
-
-.prose :not(pre) > code {
-  background-color: var(--muted);
-  border-radius: 0.3em;
-  padding: 0.15em 0.35em;
-  font-weight: 500;
+/* 主题切换期间禁用过渡，避免不同组件依次变色。 */
+[data-switching-theme],
+[data-switching-theme] *,
+[data-switching-theme] *::before,
+[data-switching-theme] *::after {
+  @apply transition-none!;
 }

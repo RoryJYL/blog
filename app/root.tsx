@@ -15,6 +15,7 @@ import { ThemeProvider, themeInitScript } from '@/components/theme-provider'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { pageMeta } from '@/lib/meta'
 import './globals.css'
+import { cn } from '@/lib/tailwind-utils'
 
 export const meta = () => pageMeta("Rory's blog")
 
@@ -28,14 +29,29 @@ export function Layout({ children }: { children: ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body className="bg-background">
+      <body
+        className={cn(
+          'bg-background text-foreground antialiased',
+          'has-[dialog[open]]:overflow-hidden',
+          'has-[[data-scroll-lock]]:overflow-hidden',
+        )}
+      >
         <ThemeProvider>
           <PlaystationStoreProvider>
             <SteamStoreProvider>
               <TooltipProvider delayDuration={300}>
-                <Header />
-                {children}
-                <Footer />
+                <div
+                  className={cn(
+                    'flex min-h-svh flex-col wrap-anywhere',
+                    '[--site-gutter:max(7.25%,(100%-1120px)/2)]',
+                    '[--content-top:16px]',
+                    'mobile:[--site-gutter:22px]',
+                  )}
+                >
+                  <Header />
+                  <main className="mx-(--site-gutter) flex-1">{children}</main>
+                  <Footer />
+                </div>
               </TooltipProvider>
             </SteamStoreProvider>
           </PlaystationStoreProvider>
@@ -55,7 +71,7 @@ export function ErrorBoundary({ error }: { error: unknown }) {
   const isNotFound = isRouteErrorResponse(error) && error.status === 404
 
   return (
-    <main className="mx-auto px-4 py-24 xl:max-w-7xl md:max-w-5xl text-center">
+    <section className="py-24 text-center">
       <h1 className="text-4xl font-bold mb-4">
         {isNotFound ? '404' : '出错了'}
       </h1>
@@ -64,9 +80,9 @@ export function ErrorBoundary({ error }: { error: unknown }) {
           ? '这个页面不存在或者已经搬走了。'
           : '页面渲染时遇到了问题。'}
       </p>
-      <a href="/" className="underline underline-offset-4">
+      <a href="/" className="text-link hover:text-emphasis">
         返回首页
       </a>
-    </main>
+    </section>
   )
 }

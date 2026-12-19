@@ -1,71 +1,69 @@
-import { Link, useLocation } from 'react-router'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { publishedPosts, publishedThoughts } from '@/lib/content'
-import { cn } from '@/lib/tailwind-utils'
-
-function getInfosByPathname(pathname: string) {
-  // 处理文章相关路径：/posts, /post/*, /posts/*
-  if (
-    pathname === '/posts' ||
-    pathname.startsWith('/post/') ||
-    pathname.startsWith('/posts/')
-  ) {
-    return { infos: publishedPosts, title: '所有文章', href: '/posts' }
-  }
-
-  // 处理思考相关路径：/thoughts, /thoughts/*, /thought/*
-  if (
-    pathname === '/thoughts' ||
-    pathname.startsWith('/thoughts/') ||
-    pathname.startsWith('/thought/')
-  ) {
-    return {
-      infos: publishedThoughts,
-      title: '所有碎碎念',
-      href: '/thoughts',
-    }
-  }
-
-  return { infos: [], title: '', href: undefined }
-}
+import { useMemo } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
+import { useActiveSection } from '@/hooks/use-active-section'
+import {
+  POST_PAGE_SIZE,
+  type Post,
+  publishedPosts,
+  publishedThoughts,
+  THOUGHT_PAGE_SIZE,
+  type Thought,
+} from '@/lib/content'
+import { preloadImage } from '@/lib/preload-image'
+import { SectionLinks, sectionLinkClass } from '../main-layout/section-links'
 
 export function PostList({ currentSlug }: { currentSlug?: string }) {
-  // 根据不同路由，拿不同的数据
   const { pathname } = useLocation()
-  const { infos, title, href } = getInfosByPathname(pathname)
+  const { page } = useParams()
+  const isPost = pathname.startsWith('/post')
+  const infos: (Post | Thought)[] = isPost ? publishedPosts : publishedThoughts
+  const title = isPost ? '所有文章' : '所有絮语'
+  const href = isPost ? '/posts' : '/thoughts'
+  const size = isPost ? POST_PAGE_SIZE : THOUGHT_PAGE_SIZE
+  const start = (Number(page ?? 1) - 1) * size
+  const sections = useMemo(
+    () =>
+      currentSlug
+        ? []
+        : infos.slice(start, start + size).map((info) => ({
+            depth: 2,
+            slug: `entry-${info.slug}`,
+            value: info.title,
+          })),
+    [currentSlug, infos, start, size],
+  )
+  const activeId = useActiveSection(sections, {
+    topLine: 0.34,
+    highlightBeforeFirst: true,
+  })
 
   return (
-    <Card className="hidden md:block">
-      <CardContent className="pt-4">
-        {!!title &&
-          (href ? (
-            <Link to={href} className="inline-block text-lg font-bold mb-2">
-              {title}
-            </Link>
-          ) : (
-            <div className="text-lg font-bold mb-2">{title}</div>
-          ))}
-        <div className="flex flex-col">
-          {infos.map((info) => (
-            <Button
-              variant="link"
-              className={cn(
-                'p-0 h-auto min-h-9 py-1.5 justify-start',
-                'whitespace-normal break-words text-left leading-snug font-normal',
-                'hover:no-underline',
-                'text-primary/70 hover:text-primary',
-                currentSlug === info.slug && 'text-primary',
-                !currentSlug && 'text-primary/80 hover:text-primary',
-              )}
-              key={info.slug}
-              asChild
+    <SectionLinks label={title} href={href}>
+      {infos.map((info, index) => {
+        const section = sections[index - start]
+        const current = currentSlug
+          ? currentSlug === info.slug
+          : activeId === section?.slug
+        const preloadCover =
+          !section && !current && 'headerImage' in info
+            ? () => preloadImage(info.headerImage)
+            : undefined
+        return (
+          <li key={info.slug}>
+            <Link
+              className={sectionLinkClass}
+              to={section ? `#${section.slug}` : info.url}
+              onMouseEnter={preloadCover}
+              onFocus={preloadCover}
+              aria-current={
+                current ? (section ? 'location' : 'page') : undefined
+              }
             >
-              <Link to={info.url}>{info.title}</Link>
-            </Button>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+              {info.title}
+            </Link>
+          </li>
+        )
+      })}
+    </SectionLinks>
   )
 }

@@ -1,8 +1,10 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
 import { useActiveSection } from '@/hooks/use-active-section'
 import { cn } from '@/lib/tailwind-utils'
+import { SectionLinks, sectionLinkClass } from '../main-layout/section-links'
+
+const indentByDepth = ['pl-0', 'pl-3', 'pl-6', 'pl-9', 'pl-12']
 
 type TocItem = {
   depth: number
@@ -26,34 +28,19 @@ export default function TableOfContents({
   })
 
   return (
-    <nav aria-label="文章目录">
-      <div className="text-lg font-bold mb-2">文章目录</div>
-      <ul>
-        {toc.map((item) => (
-          <li key={item.slug}>
-            <Button
-              variant="link"
-              className={cn(
-                'p-0',
-                'hover:no-underline',
-                'text-primary/70 hover:text-primary',
-                'text-sm',
-                activeId === item.slug && 'text-primary',
-              )}
-              style={{ paddingLeft: `${(item.depth - 2) * 12}px` }}
-              size="sm"
-              asChild
-            >
-              <a
-                href={`#${item.slug}`}
-                onClick={() => onItemClick?.(item.slug)}
-              >
-                {item.value}
-              </a>
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <SectionLinks label="本文目录">
+      {toc.map((item) => (
+        <li key={item.slug}>
+          <a
+            className={cn(sectionLinkClass, indentByDepth[item.depth - 2])}
+            href={`#${item.slug}`}
+            aria-current={activeId === item.slug ? 'location' : undefined}
+            onClick={() => onItemClick?.(item.slug)}
+          >
+            {item.value}
+          </a>
+        </li>
+      ))}
+    </SectionLinks>
   )
 }

@@ -1,9 +1,10 @@
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import type { Post } from '@/lib/content'
-import { getPostBadges } from '@/lib/post-utils'
-import { BadgeList } from '../badge-list'
+import { MDXContent } from '@/lib/mdx'
+import { cn } from '@/lib/tailwind-utils'
+import { ArticleHeading } from '../main-layout/article-heading'
+import { ArticleWrapper } from '../markdown-components/article-wrapper'
 
 type PostCardProps = {
   post: Post
@@ -11,47 +12,40 @@ type PostCardProps = {
 }
 
 export function PostCard({ post, isFirst = false }: PostCardProps) {
-  const { headerImage, title, url, excerpt, displayDate } = post
-
-  const badges = getPostBadges(post)
+  const { headerImage, title, url, intro } = post
 
   return (
-    <Card className="overflow-hidden">
+    <article id={`entry-${post.slug}`}>
+      <ArticleHeading item={post} href={url} />
       {headerImage && (
-        <div className="w-full h-56">
-          <Link to={url} className="relative block h-full">
-            <img
-              className="absolute inset-0 h-full w-full object-cover"
-              src={headerImage}
-              alt={title}
-              loading={isFirst ? 'eager' : 'lazy'}
-            />
-          </Link>
-        </div>
+        <Link to={url} tabIndex={-1} className="block">
+          <img
+            className={cn(
+              'mt-4.5 mb-4 aspect-[auto_3/1] h-auto w-full',
+              'rounded-[8px] bg-muted',
+              'mobile:mt-3.75 mobile:mb-3',
+            )}
+            src={headerImage}
+            alt={title}
+            loading={isFirst ? 'eager' : 'lazy'}
+          />
+        </Link>
       )}
-      <CardContent className="p-5 space-y-4">
-        <article>
-          <h2 className="text-2xl text-primary/95 hover:text-primary transition">
-            <Link to={url}>{title}</Link>
-          </h2>
-        </article>
-        <section className="text-primary/75">{excerpt}</section>
-        <BadgeList badges={badges} />
-        <div className="flex justify-between text-primary/50">
-          <div>
-            <span>{displayDate}</span>
-          </div>
-          <div>
-            <Button
-              className="font-normal text-primary/80 hover:text-primary/95 transition"
-              variant="link"
-              asChild
-            >
-              <Link to={url}>继续阅读</Link>
-            </Button>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+      <ArticleWrapper>
+        <MDXContent code={intro} />
+      </ArticleWrapper>
+      <Link
+        className={cn(
+          'mt-1 -mb-2 inline-flex items-center gap-1.75 py-2',
+          'text-[15px] leading-[1.6] text-muted-foreground',
+          'hover:text-emphasis',
+          'mobile:mt-0 mobile:min-h-10.5 mobile:text-[14px]',
+        )}
+        to={url}
+        aria-label={`阅读全文，${title}`}
+      >
+        阅读全文 <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+    </article>
   )
 }

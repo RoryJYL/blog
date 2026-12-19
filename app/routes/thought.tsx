@@ -27,7 +27,7 @@ export default function Thought() {
 
   return (
     <MainLayout
-      left={<PostList currentSlug={thought.slug} />}
+      right={<PostList currentSlug={thought.slug} />}
       main={
         <>
           <ThoughtCard thought={thought} />

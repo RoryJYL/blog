@@ -1,4 +1,5 @@
 import { useParams } from 'react-router'
+import { WritingFeed } from '@/app/components/main-layout/writing-feed'
 import { Pagination } from '@/app/components/pagination'
 import { PostCard } from '@/app/components/post-card'
 import { getPosts } from '@/lib/content'
@@ -14,11 +15,11 @@ export default function Posts() {
 
   return (
     <>
-      <div className="space-y-6 mb-6">
+      <WritingFeed title="文章">
         {posts.map((post, index) => (
           <PostCard key={post.slug} post={post} isFirst={index === 0} />
         ))}
-      </div>
+      </WritingFeed>
       <Pagination
         basePath="/posts"
         totalPages={totalPages}

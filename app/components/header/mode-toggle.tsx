@@ -1,6 +1,5 @@
-import { Laptop, Moon, Sun } from 'lucide-react'
+import { Check, Laptop, Moon, Sun } from 'lucide-react'
 import { useTheme } from '@/components/theme-provider'
-import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,21 +9,9 @@ import {
 import { cn } from '@/lib/tailwind-utils'
 
 const menuItems = [
-  {
-    title: '跟随系统',
-    value: 'system',
-    icon: <Laptop className="h-[1.2rem] w-[1.2rem]" />,
-  },
-  {
-    title: '总是浅色',
-    value: 'light',
-    icon: <Sun className="h-[1.2rem] w-[1.2rem]" />,
-  },
-  {
-    title: '总是深色',
-    value: 'dark',
-    icon: <Moon className="h-[1.2rem] w-[1.2rem]" />,
-  },
+  { title: '跟随系统', value: 'system', icon: Laptop },
+  { title: '总是浅色', value: 'light', icon: Sun },
+  { title: '总是深色', value: 'dark', icon: Moon },
 ] as const
 
 export function ModeToggle() {
@@ -32,25 +19,52 @@ export function ModeToggle() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="cursor-pointer">
-          <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          <span className="sr-only">Toggle theme</span>
-        </Button>
+      <DropdownMenuTrigger
+        aria-label="切换主题"
+        className={cn(
+          'relative grid size-9 place-items-center',
+          'rounded-[7px] text-copy transition-colors',
+          'hover:bg-foreground/5 hover:text-emphasis',
+          'data-[state=open]:bg-foreground/5',
+        )}
+      >
+        <Sun
+          size={17}
+          strokeWidth={1.75}
+          className={cn(
+            'motion-safe:transition-transform',
+            'dark:-rotate-90 dark:scale-0',
+          )}
+        />
+        <Moon
+          size={17}
+          strokeWidth={1.75}
+          className={cn(
+            'absolute rotate-90 scale-0',
+            'motion-safe:transition-transform',
+            'dark:rotate-0 dark:scale-100',
+          )}
+        />
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="space-y-1" align="end">
-        {menuItems.map((item) => (
+      <DropdownMenuContent
+        align="end"
+        sideOffset={8}
+        className="w-40 rounded-xl p-1.5 shadow-lg shadow-black/8"
+      >
+        {menuItems.map(({ value, title, icon: Icon }) => (
           <DropdownMenuItem
+            key={value}
             className={cn(
-              'flex space-x-2 cursor-pointer',
-              theme === item.value && 'bg-gray-200 dark:bg-gray-700',
+              'min-h-10 cursor-pointer gap-2.5 rounded-lg px-2.5 sm:min-h-9',
+              theme === value && 'font-semibold text-link focus:text-link',
             )}
-            key={item.value}
-            onClick={() => setTheme(item.value)}
+            onSelect={() => setTheme(value)}
           >
-            {item.icon}
-            <div>{item.title}</div>
+            <Icon strokeWidth={1.75} />
+            {title}
+            {theme === value && (
+              <Check className="ml-auto" aria-label="已选中" />
+            )}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

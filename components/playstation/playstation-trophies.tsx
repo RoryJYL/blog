@@ -1,10 +1,10 @@
 'use client'
 
 import { Clock, Gamepad2 } from 'lucide-react'
+import { GameAccount } from '@/components/gamer-profile/account'
+import { GameListHeader } from '@/components/gamer-profile/game-list'
 import { PlayingCard } from '@/components/gamer-profile/playing-card'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
+import { GameTotals } from '@/components/gamer-profile/totals'
 import { usePresence } from '@/hooks/use-presence'
 import { formatIsoDuration } from '@/lib/duration-utils'
 import { resolvePlayingGame } from '@/lib/playstation-presence'
@@ -34,26 +34,14 @@ export function PlayStationTrophies({
   const playing = resolvePlayingGame(presence)
 
   return (
-    <Card>
-      <CardHeader className="flex flex-col md:flex-row md:justify-between font-normal text-xl gap-y-4 space-y-0 p-4 sm:p-6">
-        <div className="shrink-0 flex items-center gap-2">
-          <div className="relative">
-            <img
-              src={profile.avatarUrl}
-              alt={profile.onlineId}
-              width={36}
-              height={36}
-              className="rounded-full"
-            />
-            {online && (
-              <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-card" />
-            )}
-          </div>
-          <span>{profile.onlineId}</span>
-        </div>
-        <TrophiesSummary profile={profile} />
-      </CardHeader>
-      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+    <>
+      <GameAccount
+        name={profile.onlineId}
+        avatarUrl={profile.avatarUrl}
+        online={online}
+      />
+      <TrophiesSummary profile={profile} />
+      <div className="col-span-full min-w-0">
         {playing && (
           <PlayingCard
             title={playing.title}
@@ -70,22 +58,16 @@ export function PlayStationTrophies({
             ]}
           />
         )}
-        <div className="flex items-center mb-2">
-          <Switch
-            checked={showPossibleSpoilerTrophies}
-            id="show-possible-spoiler-trophies"
-            className="data-[state=unchecked]:bg-neutral-700 data-[state=checked]:bg-primary/50 scale-75 origin-left"
-            onCheckedChange={(checked) => {
-              setShowPossibleSpoilerTrophies(checked)
-            }}
-          />
-          <Label htmlFor="show-possible-spoiler-trophies" className="-ml-1">
-            显示可能剧透的奖杯
-          </Label>
-        </div>
+        <GameListHeader
+          title="白金游戏"
+          switchId="show-possible-spoiler-trophies"
+          label="显示可能剧透的奖杯"
+          checked={showPossibleSpoilerTrophies}
+          onCheckedChange={setShowPossibleSpoilerTrophies}
+        />
         <PlayStationTrophyCardList games={profile.platinumGames ?? []} />
-      </CardContent>
-    </Card>
+      </div>
+    </>
   )
 }
 
@@ -110,10 +92,10 @@ function TrophiesSummary({ profile }: { profile: ProfileSummary }) {
   ] as const
 
   return (
-    <div className="flex items-center gap-x-4 gap-y-1 flex-wrap">
+    <GameTotals>
       {trophiesSummary.map((trophy) => (
         <TrophyIcon key={trophy.type} type={trophy.type} count={trophy.count} />
       ))}
-    </div>
+    </GameTotals>
   )
 }

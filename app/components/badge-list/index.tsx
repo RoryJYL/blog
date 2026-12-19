@@ -1,28 +1,18 @@
-import { badgeVariants } from '@/components/ui/badge'
 import type { PostBadge } from '@/lib/post-utils'
 import { cn } from '@/lib/tailwind-utils'
 
-type TagListProps = {
-  badges: PostBadge[]
-}
-
-export function BadgeList({ badges }: TagListProps) {
+export function BadgeList({ badges }: { badges: PostBadge[] }) {
   return (
-    <div className="space-x-2">
+    <div
+      className={cn(
+        'mt-8 flex flex-wrap gap-x-4 gap-y-1',
+        'text-sm text-muted-foreground',
+      )}
+    >
       {badges.map((badge) => (
         <span key={`${badge.name}-${badge.url}`}>
-          <div
-            className={cn(
-              badgeVariants({
-                variant: badge.isPrimary ? 'secondary' : 'outline',
-              }),
-              'text-opacity-60 hover:text-opacity-85 transition',
-            )}
-            // href={badge.url}
-          >
-            {!badge.isPrimary && '#'}
-            {badge.name}
-          </div>
+          {!badge.isPrimary && '#'}
+          {badge.name}
         </span>
       ))}
     </div>

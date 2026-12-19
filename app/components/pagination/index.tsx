@@ -1,6 +1,5 @@
 import { useCallback } from 'react'
 import { Link } from 'react-router'
-import { buttonVariants } from '@/components/ui/button'
 import {
   PaginationContent,
   PaginationEllipsis,
@@ -51,26 +50,32 @@ export function Pagination({
     return pages
   }, [totalPages, currentPage])
 
+  if (totalPages < 2) return null
   const pageNumbers = getPageNumbers()
 
   return (
-    <PaginationUI className="flex justify-between items-center">
+    <PaginationUI
+      className={cn(
+        'mt-10 flex flex-wrap justify-between items-center gap-y-3',
+        'text-sm text-muted-foreground',
+      )}
+    >
       {/* 上一页按钮：边界处渲染成 span，避免产生指向不存在页面的链接 */}
       {currentPage > 1 ? (
-        <Link
-          to={pageHref(currentPage - 1)}
-          className={cn(buttonVariants({ variant: 'ghost' }), 'font-normal')}
-        >
+        <Link to={pageHref(currentPage - 1)} className="py-2">
           上一页
         </Link>
       ) : (
-        <span className={cn(buttonVariants({ variant: 'ghost' }), 'invisible')}>
-          上一页
-        </span>
+        <span className="invisible">上一页</span>
       )}
 
       {/* 页码部分 */}
-      <PaginationContent>
+      <PaginationContent
+        className={cn(
+          'flex-wrap',
+          'max-sm:order-last max-sm:w-full max-sm:justify-center',
+        )}
+      >
         {pageNumbers.map((page, index) =>
           page === 'ellipsis-before' || page === 'ellipsis-after' ? (
             <PaginationItem key={`${page}-${index}`}>
@@ -81,9 +86,10 @@ export function Pagination({
               {page === currentPage ? (
                 // 当前页不渲染为链接，使用 span
                 <span
+                  aria-current="page"
                   className={cn(
-                    buttonVariants({ variant: 'outline' }),
-                    'cursor-pointer',
+                    'grid place-items-center size-9',
+                    'font-semibold text-link',
                   )}
                 >
                   {page}
@@ -91,10 +97,7 @@ export function Pagination({
               ) : (
                 <Link
                   to={pageHref(page)}
-                  className={cn(
-                    buttonVariants({ variant: 'ghost' }),
-                    'h-9 w-9',
-                  )}
+                  className="grid place-items-center size-9"
                 >
                   {page}
                 </Link>
@@ -106,16 +109,11 @@ export function Pagination({
 
       {/* 下一页按钮 */}
       {currentPage < totalPages ? (
-        <Link
-          to={pageHref(currentPage + 1)}
-          className={cn(buttonVariants({ variant: 'ghost' }), 'font-normal')}
-        >
+        <Link to={pageHref(currentPage + 1)} className="py-2">
           下一页
         </Link>
       ) : (
-        <span className={cn(buttonVariants({ variant: 'ghost' }), 'invisible')}>
-          下一页
-        </span>
+        <span className="invisible">下一页</span>
       )}
     </PaginationUI>
   )

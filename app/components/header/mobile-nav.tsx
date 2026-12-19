@@ -1,102 +1,97 @@
 import { useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
-import { AnimatePresence, motion } from 'motion/react'
-import { Link, useLocation } from 'react-router'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import { useOutsideClick } from '@/hooks/use-outside-click'
 import { cn } from '@/lib/tailwind-utils'
-import { isNavLinkActive, navLinks } from './nav-links'
+import { NavLinks } from './nav-links'
 
 export function MobileNav() {
-  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  const duration = reduceMotion ? 0 : 0.2
 
   useOutsideClick(containerRef, () => setOpen(false))
 
   useEffect(() => {
     if (!open) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false)
+    const desktop = window.matchMedia('(width > 750px)')
+    const close = () => setOpen(false)
+    const onFocusIn = (event: FocusEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) close()
     }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      close()
+      containerRef.current?.querySelector('button')?.focus()
+    }
+    desktop.addEventListener('change', close)
+    document.addEventListener('focusin', onFocusIn)
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [open])
-
-  // 只锁 body。同时锁 html 会让 body 成为吸顶导航的滚动容器。
-  useEffect(() => {
-    if (!open) return
-    const { body } = document
-    const bodyOverflow = body.style.overflow
-    body.style.overflow = 'hidden'
     return () => {
-      body.style.overflow = bodyOverflow
+      desktop.removeEventListener('change', close)
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
 
   return (
-    <>
-      <div ref={containerRef} className="md:hidden">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="cursor-pointer"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? (
-            <X className="h-[1.2rem] w-[1.2rem]" />
-          ) : (
-            <Menu className="h-[1.2rem] w-[1.2rem]" />
-          )}
-          <span className="sr-only">
-            {open ? '关闭导航菜单' : '打开导航菜单'}
-          </span>
-        </Button>
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              id="mobile-nav"
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.15, ease: 'easeOut' }}
-              className="absolute inset-x-0 top-full z-2 border-y border-foreground/5 bg-background py-3 px-4 shadow-lg"
-            >
-              <nav aria-label="站点导航" className="flex flex-col">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.href}
-                    to={link.href}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      'rounded-lg p-3 text-muted-foreground transition-colors text-[15px]',
-                      'hover:bg-accent hover:text-accent-foreground',
-                      isNavLinkActive(link, pathname) &&
-                        'bg-accent text-accent-foreground font-medium',
-                    )}
-                  >
-                    {link.title}
-                  </Link>
-                ))}
-              </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+    <div ref={containerRef} className="hidden mobile:-me-3 mobile:block">
+      <Button
+        className="size-11 hover:bg-transparent [&_svg]:size-5"
+        variant="ghost"
+        size="icon"
+        aria-label={open ? '关闭导航菜单' : '打开导航菜单'}
+        aria-expanded={open}
+        aria-controls={open ? 'mobile-nav' : undefined}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {open ? <X /> : <Menu />}
+      </Button>
       <AnimatePresence>
         {open && (
-          <motion.div
-            aria-hidden
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15, ease: 'easeOut' }}
-            className="fixed inset-x-0 top-14 bottom-0 z-1 bg-[rgba(10,10,12,0.6)] backdrop-blur-[4px] md:hidden"
-          />
+          <div
+            data-scroll-lock=""
+            className={cn(
+              'fixed inset-x-0 top-(--header-height) bottom-0',
+              'overflow-hidden',
+            )}
+          >
+            <motion.button
+              type="button"
+              className={cn(
+                'absolute inset-0 touch-none',
+                'bg-[#080a0e]/55 backdrop-blur-[4px]',
+              )}
+              tabIndex={-1}
+              aria-label="收起导航菜单"
+              onClick={() => setOpen(false)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration }}
+            />
+            <motion.nav
+              id="mobile-nav"
+              aria-label="主导航"
+              className={cn(
+                'relative max-h-full overflow-y-auto overscroll-contain',
+                'border-b bg-background',
+                'px-4 py-3',
+              )}
+              initial={{ y: '-100%' }}
+              animate={{
+                y: 0,
+                transition: { duration, ease: [0.25, 0.6, 0.4, 1] },
+              }}
+              exit={{ y: '-100%', transition: { duration, ease: 'easeOut' } }}
+            >
+              <NavLinks onSelect={() => setOpen(false)} />
+            </motion.nav>
+          </div>
         )}
       </AnimatePresence>
-    </>
+    </div>
   )
 }

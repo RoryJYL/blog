@@ -1,14 +1,15 @@
 'use client'
 
 import { Clock } from 'lucide-react'
+import { GameAccount } from '@/components/gamer-profile/account'
+import { GameListHeader } from '@/components/gamer-profile/game-list'
 import { PlayingCard } from '@/components/gamer-profile/playing-card'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
+import { GameTotals } from '@/components/gamer-profile/totals'
 import { usePresence } from '@/hooks/use-presence'
 import { formatPlaytimeMinutes } from '@/lib/duration-utils'
 import { resolvePlayingGame } from '@/lib/steam-presence'
 import type { SteamPresence, SteamProfileSummary } from '@/lib/steam-types'
+import { cn } from '@/lib/tailwind-utils'
 import { useSteamStore } from '../steam-store-provider'
 import { AchievementSummaryIcon, PerfectGamesIcon } from './achievement'
 import SteamAchievementCardList from './steam-achievement-card-list'
@@ -31,33 +32,23 @@ export function SteamAchievements({ profile, apiUrl }: SteamAchievementsProps) {
   const playing = resolvePlayingGame(presence)
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row justify-between font-normal text-xl gap-y-4 space-y-0 p-4 sm:p-6">
-        <div className="shrink-0 flex items-center gap-2">
-          <div className="relative">
-            <img
-              src={profile.avatarUrl}
-              alt={profile.personaName}
-              width={36}
-              height={36}
-              className="rounded-full"
-            />
-            {online && (
-              <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-emerald-500 ring-2 ring-card" />
-            )}
-          </div>
-          <a
-            href={profile.profileUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="hover:underline"
-          >
-            {profile.personaName}
-          </a>
-        </div>
+    <>
+      <div
+        className={cn(
+          'contents max-560:[grid-row:account-start/totals-end]',
+          'max-560:flex max-560:flex-wrap max-560:items-center',
+          'max-560:justify-between max-560:gap-x-5 max-560:*:mb-2',
+        )}
+      >
+        <GameAccount
+          name={profile.personaName}
+          avatarUrl={profile.avatarUrl}
+          online={online}
+          profileUrl={profile.profileUrl}
+        />
         <AchievementsSummary profile={profile} />
-      </CardHeader>
-      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
+      </div>
+      <div className="col-span-full min-w-0">
         {playing && (
           <PlayingCard
             title={playing.title}
@@ -74,30 +65,24 @@ export function SteamAchievements({ profile, apiUrl }: SteamAchievementsProps) {
             ]}
           />
         )}
-        <div className="flex items-center mb-2">
-          <Switch
-            checked={showPossibleSpoilerAchievements}
-            id="show-possible-spoiler-achievements"
-            className="data-[state=unchecked]:bg-neutral-700 data-[state=checked]:bg-primary/50 scale-75 origin-left"
-            onCheckedChange={(checked) => {
-              setShowPossibleSpoilerAchievements(checked)
-            }}
-          />
-          <Label htmlFor="show-possible-spoiler-achievements" className="-ml-1">
-            显示可能剧透的成就
-          </Label>
-        </div>
+        <GameListHeader
+          title="全成就游戏"
+          switchId="show-possible-spoiler-achievements"
+          label="显示可能剧透的成就"
+          checked={showPossibleSpoilerAchievements}
+          onCheckedChange={setShowPossibleSpoilerAchievements}
+        />
         <SteamAchievementCardList games={profile.perfectGames} />
-      </CardContent>
-    </Card>
+      </div>
+    </>
   )
 }
 
 function AchievementsSummary({ profile }: { profile: SteamProfileSummary }) {
   return (
-    <div className="flex items-center gap-x-4 gap-y-1 flex-wrap">
+    <GameTotals>
       <AchievementSummaryIcon count={profile.totalAchievements} />
       <PerfectGamesIcon count={profile.perfectGames.length} />
-    </div>
+    </GameTotals>
   )
 }
