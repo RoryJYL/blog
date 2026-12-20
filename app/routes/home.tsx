@@ -1,5 +1,5 @@
 import { ArrowRight, Mail } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useLoaderData } from 'react-router'
 import { EdgeGallery } from '@/app/components/home/edge-gallery'
 import { GithubIcon, SteamIcon } from '@/components/icons'
 import { getRecentUpdates } from '@/lib/content'
@@ -8,6 +8,10 @@ import { cn } from '@/lib/tailwind-utils'
 
 export const meta = () =>
   pageMeta("首页 | Rory's blog", 'Rory的个人博客，记录生活和技术。')
+
+export function loader() {
+  return getRecentUpdates()
+}
 
 export default function Home() {
   return (
@@ -98,7 +102,7 @@ function Bio() {
 }
 
 function RecentUpdates() {
-  const updates = getRecentUpdates()
+  const updates = useLoaderData<typeof loader>()
   if (!updates.length) return null
 
   return (
