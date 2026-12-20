@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronUp, TextAlignJustify } from 'lucide-react'
 import {
   Sheet,
@@ -21,6 +21,7 @@ type GoTopProps = {
 export default function GoTop({ toc }: GoTopProps) {
   const [open, setOpen] = useState(false)
   const [showTop, setShowTop] = useState(false)
+  const sheetRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 300)
@@ -48,7 +49,18 @@ export default function GoTop({ toc }: GoTopProps) {
               <TextAlignJustify className="h-6 w-6" aria-hidden="true" />
             </button>
           </SheetTrigger>
-          <SheetContent side="bottom" className="max-h-[70vh]">
+          <SheetContent
+            ref={sheetRef}
+            side="bottom"
+            className="max-h-[70vh]"
+            onOpenAutoFocus={(event) => {
+              // Radix 默认跳过链接，会直接聚焦关闭按钮。
+              const firstLink = sheetRef.current?.querySelector('a')
+              if (!firstLink) return
+              event.preventDefault()
+              firstLink.focus({ preventScroll: true })
+            }}
+          >
             <SheetHeader className="sr-only">
               <SheetTitle>文章目录</SheetTitle>
               <SheetDescription>文章目录</SheetDescription>
