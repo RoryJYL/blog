@@ -7,7 +7,6 @@ import { PlayingCard } from '@/components/gamer-profile/playing-card'
 import { GameTotals } from '@/components/gamer-profile/totals'
 import { usePresence } from '@/hooks/use-presence'
 import { formatPlaytimeMinutes } from '@/lib/duration-utils'
-import { resolvePlayingGame } from '@/lib/steam-presence'
 import type { SteamPresence, SteamProfileSummary } from '@/lib/steam-types'
 import { cn } from '@/lib/tailwind-utils'
 import { useSteamStore } from '../steam-store-provider'
@@ -29,7 +28,7 @@ export function SteamAchievements({ profile, apiUrl }: SteamAchievementsProps) {
 
   const presence = usePresence<SteamPresence>(apiUrl)
   const online = presence?.onlineStatus === 'online'
-  const playing = resolvePlayingGame(presence)
+  const playing = online ? presence.game : null
 
   return (
     <>

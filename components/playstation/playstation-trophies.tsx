@@ -7,7 +7,6 @@ import { PlayingCard } from '@/components/gamer-profile/playing-card'
 import { GameTotals } from '@/components/gamer-profile/totals'
 import { usePresence } from '@/hooks/use-presence'
 import { formatIsoDuration } from '@/lib/duration-utils'
-import { resolvePlayingGame } from '@/lib/playstation-presence'
 import type { Presence, ProfileSummary } from '@/lib/playstation-types'
 import { usePlaystationStore } from '../playstation-store-provider'
 import PlayStationTrophyCardList from './play-station-trophy-card-list'
@@ -31,7 +30,7 @@ export function PlayStationTrophies({
 
   const presence = usePresence<Presence>(apiUrl)
   const online = presence?.onlineStatus === 'online'
-  const playing = resolvePlayingGame(presence)
+  const playing = online ? presence.game : null
 
   return (
     <>

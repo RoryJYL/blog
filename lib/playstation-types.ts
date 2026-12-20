@@ -39,25 +39,15 @@ export interface PlayingGame {
   title: string
   imageUrl: string | null
   platform: Platform | null
-  titleId: string | null
-}
-
-export interface RecentGame extends Omit<PlayingGame, 'titleId'> {
-  firstPlayedDateTime: string
-  lastPlayedDateTime: string
+  /** 当前版本的 ISO 8601 游玩时长，无法确认版本时为空 */
   playDuration: string | null
-  titleIds: string[]
 }
 
 export interface Presence {
   onlineStatus: 'online' | 'offline'
-  availability: string
-  platform: Platform | null
-  lastOnlineDate: string | null
   game: PlayingGame | null
-  recentGame: RecentGame | null
-  fetchedAt: string
 }
+
 export interface TrophyDetail {
   trophyId: number
   trophyHidden: boolean
