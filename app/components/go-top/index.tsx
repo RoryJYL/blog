@@ -32,7 +32,7 @@ export default function GoTop({ toc }: GoTopProps) {
   return (
     // 浮动按钮低于吸顶导航，打开移动菜单时由遮罩覆盖。
     <div className={cn('fixed bottom-4 right-3 z-1 space-y-2')}>
-      {toc && (
+      {!!toc?.length && (
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <button
@@ -48,11 +48,7 @@ export default function GoTop({ toc }: GoTopProps) {
               <TextAlignJustify className="h-6 w-6" aria-hidden="true" />
             </button>
           </SheetTrigger>
-          <SheetContent
-            side="bottom"
-            className="max-h-[70vh]"
-            onOpenAutoFocus={(event) => event.preventDefault()}
-          >
+          <SheetContent side="bottom" className="max-h-[70vh]">
             <SheetHeader className="sr-only">
               <SheetTitle>文章目录</SheetTitle>
               <SheetDescription>文章目录</SheetDescription>
