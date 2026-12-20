@@ -19,7 +19,7 @@ export default function Home() {
       className={cn(
         'leading-[normal]',
         '[&_em]:font-display [&_em]:font-normal',
-        '[&_em]:tracking-[-0.035em] [&_em]:text-link',
+        '[&_em]:tracking-[-0.035em]',
         '[&_svg]:stroke-[1.6]',
       )}
     >
@@ -59,7 +59,7 @@ function Bio() {
           'mobile:text-[clamp(32px,9.8vw,48px)]',
         )}
       >
-        Hello, I’m <em>Rory.</em>
+        Hello, I’m <em className="text-link">Rory.</em>
       </h1>
       <p
         className={cn(

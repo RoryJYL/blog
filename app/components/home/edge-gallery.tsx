@@ -1,4 +1,9 @@
-import { type KeyboardEvent, useRef, useState } from 'react'
+import {
+  type KeyboardEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
 import { cn } from '@/lib/tailwind-utils'
 
@@ -13,18 +18,51 @@ const views = [
   '仰视图',
 ]
 
+const STORAGE_KEY = 'edge-gallery-index'
+
+// 预渲染时不写死 src，避免浏览器提前加载第一张。解析首页时就选好图。
+const initDrawing = `{
+  let i = 0
+  try { i = Number(localStorage.getItem('${STORAGE_KEY}')) } catch {}
+  if (!Number.isInteger(i) || i < 0 || i >= ${views.length}) i = 0
+  const img = document.currentScript.parentElement.querySelector('img')
+  img.src = '/edge/Fig-' + (i + 1) + '.png'
+}`
+
 const controlClass =
   'grid h-11 w-10.5 place-items-center text-[clamp(19px,1.5vw,24px)]'
-const sourceLinkClass = 'flex min-h-11 items-center gap-[0.52em]'
+const imageClass = cn(
+  'size-full object-contain [&:not([src])]:hidden',
+  'filter-[invert(1)_brightness(2.4)_invert(1)]',
+  'dark:filter-[invert(1)_brightness(2.35)]',
+)
+
+// 只在进入首页时恢复选择，后续切图由本页状态接管。
+const subscribe = () => () => {}
+
+function readIndex() {
+  try {
+    const saved = Number(localStorage.getItem(STORAGE_KEY))
+    return views[saved] ? saved : 0
+  } catch {
+    return 0
+  }
+}
 
 export function EdgeGallery() {
   const trigger = useRef<HTMLButtonElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
-  const [index, setIndex] = useState(0)
-  const number = index + 1
+  const [selection, setSelection] = useState<number | null>(null)
+  const index = useSyncExternalStore(
+    subscribe,
+    () => selection ?? readIndex(),
+    () => null,
+  )
+  const current = index ?? 0
+  const number = current + 1
   const src = `/edge/Fig-${number}.png`
-  const view = views[index]
-  const alt = `DualSense Edge ${view}`
+  const view = views[current]
+  const alt = index === null ? 'DualSense Edge' : `DualSense Edge ${view}`
   const drawing = (
     <span
       className={cn(
@@ -40,19 +78,29 @@ export function EdgeGallery() {
       )}
     >
       <img
-        className={cn(
-          'size-full object-contain',
-          'filter-[invert(1)_brightness(2.4)_invert(1)]',
-          'dark:filter-[invert(1)_brightness(2.35)]',
-        )}
-        src={src}
+        className={imageClass}
+        suppressHydrationWarning
+        src={index === null ? undefined : src}
         alt={alt}
       />
+      <noscript>
+        <img
+          className={imageClass}
+          src="/edge/Fig-1.png"
+          alt="DualSense Edge"
+        />
+      </noscript>
     </span>
   )
 
   function move(step: number) {
-    setIndex((current) => (current + step + views.length) % views.length)
+    const next = (current + step + views.length) % views.length
+    setSelection(next)
+    try {
+      localStorage.setItem(STORAGE_KEY, String(next))
+    } catch {
+      // 无法保存时仍可在当前页面切图。
+    }
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
@@ -75,10 +123,13 @@ export function EdgeGallery() {
         )}
         aria-label="放大查看 DualSense Edge 设计图"
         aria-haspopup="dialog"
-        title="查看八张设计图"
+        title="查看设计图"
         onClick={() => dialog.current?.showModal()}
       >
         {drawing}
+        {index === null && (
+          <script dangerouslySetInnerHTML={{ __html: initDrawing }} />
+        )}
       </button>
       <dialog
         ref={dialog}
@@ -139,33 +190,37 @@ export function EdgeGallery() {
               <ChevronRight />
             </button>
           </div>
-          <p className="py-4.5 text-center text-[16px]" aria-live="polite">
-            <span className="mx-3 text-link">FIG. {number}</span> {view}{' '}
-            <small className="mx-3 text-muted-foreground">
-              {number} / {views.length}
-            </small>
-          </p>
           <div
             className={cn(
-              'flex items-center justify-between',
-              'border-t pt-2',
+              'grid grid-cols-[1fr_auto_1fr] items-center',
+              'mt-3 border-t pt-2',
               'text-[14px] text-muted-foreground',
             )}
           >
             <a
-              className={sourceLinkClass}
+              className="flex min-h-11 items-center justify-self-start"
               href="https://patents.google.com/patent/USD1089415S1/en"
               target="_blank"
               rel="noreferrer"
             >
               US D1,089,415 S
             </a>
+            <span
+              className="tabular-nums"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              <span className="sr-only">{view} </span>
+              {number} / {views.length}
+            </span>
             <a
-              className={sourceLinkClass}
+              className={cn(controlClass, 'justify-self-end')}
               href={src}
               download={`Edge-Fig-${number}.png`}
+              aria-label="保存原图"
+              title="保存原图"
             >
-              <Download /> 保存原图
+              <Download />
             </a>
           </div>
         </div>
