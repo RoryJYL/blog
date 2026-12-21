@@ -1,8 +1,7 @@
 'use client'
 
 import { useActiveSection } from '@/hooks/use-active-section'
-import { cn } from '@/lib/tailwind-utils'
-import { SectionLinks, sectionLinkClass } from '../main-layout/section-links'
+import { SectionLink, SectionLinks } from '../main-layout/section-links'
 
 const indentByDepth = ['pl-0', 'pl-3', 'pl-6', 'pl-9', 'pl-12']
 
@@ -31,14 +30,14 @@ export default function TableOfContents({
     <SectionLinks label="本文目录">
       {toc.map((item) => (
         <li key={item.slug}>
-          <a
-            className={cn(sectionLinkClass, indentByDepth[item.depth - 2])}
-            href={`#${item.slug}`}
-            aria-current={activeId === item.slug ? 'location' : undefined}
-            onClick={() => onItemClick?.(item.slug)}
+          <SectionLink
+            className={indentByDepth[item.depth - 2]}
+            slug={item.slug}
+            active={activeId === item.slug}
+            onSelect={onItemClick}
           >
             {item.value}
-          </a>
+          </SectionLink>
         </li>
       ))}
     </SectionLinks>

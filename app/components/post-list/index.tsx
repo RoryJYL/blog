@@ -10,7 +10,11 @@ import {
   type Thought,
 } from '@/lib/content'
 import { preloadImage } from '@/lib/preload-image'
-import { SectionLinks, sectionLinkClass } from '../main-layout/section-links'
+import {
+  SectionLink,
+  SectionLinks,
+  sectionLinkClass,
+} from '../main-layout/section-links'
 
 export function PostList({ currentSlug }: { currentSlug?: string }) {
   const { pathname } = useLocation()
@@ -41,23 +45,31 @@ export function PostList({ currentSlug }: { currentSlug?: string }) {
     <SectionLinks label={title} href={href}>
       {infos.map((info, index) => {
         const section = sections[index - start]
-        const current = currentSlug
-          ? currentSlug === info.slug
-          : activeId === section?.slug
+        if (section) {
+          return (
+            <li key={info.slug}>
+              <SectionLink
+                slug={section.slug}
+                active={activeId === section.slug}
+              >
+                {info.title}
+              </SectionLink>
+            </li>
+          )
+        }
+        const current = currentSlug === info.slug
         const preloadCover =
-          !section && !current && 'headerImage' in info
+          !current && 'headerImage' in info
             ? () => preloadImage(info.headerImage)
             : undefined
         return (
           <li key={info.slug}>
             <Link
               className={sectionLinkClass}
-              to={section ? `#${section.slug}` : info.url}
+              to={info.url}
               onMouseEnter={preloadCover}
               onFocus={preloadCover}
-              aria-current={
-                current ? (section ? 'location' : 'page') : undefined
-              }
+              aria-current={current ? 'page' : undefined}
             >
               {info.title}
             </Link>

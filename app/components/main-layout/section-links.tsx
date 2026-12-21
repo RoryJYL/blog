@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useLinkClickHandler, useLocation } from 'react-router'
 import { cn } from '@/lib/tailwind-utils'
 
 export const sectionLinkClass = cn(
@@ -9,6 +9,43 @@ export const sectionLinkClass = cn(
   'hover:text-emphasis focus-visible:-outline-offset-2',
   'aria-[current]:font-semibold aria-[current]:text-foreground',
 )
+
+type SectionLinkProps = {
+  slug: string
+  active: boolean
+  className?: string
+  children: ReactNode
+  onSelect?: (slug: string) => void
+}
+
+export function SectionLink({
+  slug,
+  active,
+  className,
+  children,
+  onSelect,
+}: SectionLinkProps) {
+  const { pathname, search } = useLocation()
+  const hash = `#${encodeURIComponent(slug)}`
+  const navigate = useLinkClickHandler(
+    { pathname, search, hash },
+    { state: { smoothScroll: true } },
+  )
+
+  return (
+    <a
+      href={hash}
+      className={cn(sectionLinkClass, className)}
+      aria-current={active ? 'location' : undefined}
+      onClick={(event) => {
+        navigate(event)
+        if (event.defaultPrevented) onSelect?.(slug)
+      }}
+    >
+      {children}
+    </a>
+  )
+}
 
 type SectionLinksProps = {
   label: string
