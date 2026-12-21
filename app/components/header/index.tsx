@@ -4,7 +4,7 @@ import { MobileNav } from './mobile-nav'
 import { ModeToggle } from './mode-toggle'
 import { NavLinks } from './nav-links'
 
-export function Header() {
+export function Header({ isNotFound }: { isNotFound: boolean }) {
   return (
     <header
       className={cn(
@@ -29,8 +29,22 @@ export function Header() {
       >
         <NavLinks />
       </nav>
+      {isNotFound ? (
+        <div data-404-actions="" className="contents">
+          <HeaderActions />
+        </div>
+      ) : (
+        <HeaderActions />
+      )}
+    </header>
+  )
+}
+
+export function HeaderActions() {
+  return (
+    <>
       <ModeToggle />
       <MobileNav />
-    </header>
+    </>
   )
 }

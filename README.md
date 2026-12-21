@@ -31,6 +31,7 @@ pnpm images:sync --force # 同一 URL 换图后，重新获取所有尺寸
 
 ```
 app/
+├─ entry.client.tsx    # 正常页面由 React Router 接管，静态 404 只挂载页头按钮
 ├─ root.tsx            # html/head/body + Provider + Header/Footer
 ├─ routes.ts           # 路由表
 └─ routes/             # 每个路由一个模块

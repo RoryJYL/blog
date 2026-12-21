@@ -6,6 +6,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useMatches,
 } from 'react-router'
 import { Footer } from '@/app/components/footer'
 import { Header } from '@/app/components/header'
@@ -20,6 +21,8 @@ import { cn } from '@/lib/tailwind-utils'
 export const meta = () => pageMeta("Rory's blog")
 
 export function Layout({ children }: { children: ReactNode }) {
+  const isNotFound = useMatches().at(-1)?.id === 'routes/not-found'
+
   return (
     <html lang="zh-Hans-CN" suppressHydrationWarning>
       <head>
@@ -48,7 +51,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     'mobile:[--site-gutter:22px] mobile:[--content-top:16px]',
                   )}
                 >
-                  <Header />
+                  <Header isNotFound={isNotFound} />
                   <main className="mx-(--site-gutter) flex-1">{children}</main>
                   <Footer />
                 </div>
@@ -56,7 +59,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </SteamStoreProvider>
           </PlaystationStoreProvider>
         </ThemeProvider>
-        <ScrollRestoration />
+        {!isNotFound && <ScrollRestoration />}
         <Scripts />
       </body>
     </html>
