@@ -1,0 +1,48 @@
+.toc-scroll {
+  --toc-fade-size: 36px;
+  scroll-padding-block: var(--toc-fade-size);
+}
+
+/* 参考 shadcn/ui scroll-fade。没有滚动时间线时保持两端清晰。 */
+@supports (animation-timeline: scroll(self y)) and (animation-range: 0% 101%) {
+  @property --toc-fade-top {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --toc-fade-bottom {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @keyframes toc-scroll-fade {
+    from {
+      --toc-fade-bottom: var(--toc-fade-size);
+    }
+    25%,
+    75% {
+      --toc-fade-top: var(--toc-fade-size);
+      --toc-fade-bottom: var(--toc-fade-size);
+    }
+    99%,
+    to {
+      --toc-fade-top: var(--toc-fade-size);
+      --toc-fade-bottom: 0px;
+    }
+  }
+
+  .toc-scroll {
+    mask-image: linear-gradient(
+      transparent,
+      black var(--toc-fade-top),
+      black calc(100% - var(--toc-fade-bottom)),
+      transparent
+    );
+    animation: toc-scroll-fade 1ms ease-in-out;
+    animation-timeline: scroll(self y);
+    /* 避免 Chrome 在滚到底后切换到短目录时保留动画的最后一帧。 */
+    animation-range: 0% 101%;
+  }
+}

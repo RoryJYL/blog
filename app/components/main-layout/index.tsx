@@ -1,5 +1,4 @@
-import { type ReactNode, useInsertionEffect } from 'react'
-import { useLocation, useNavigationType } from 'react-router'
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/tailwind-utils'
 
 type MainLayoutProps = {
@@ -8,17 +7,6 @@ type MainLayoutProps = {
 }
 
 export default function MainLayout({ main, right }: MainLayoutProps) {
-  const location = useLocation()
-  const action = useNavigationType()
-
-  // 让 ScrollRestoration 在本次布局中完成唯一一次滚动。前进、后退仍即时恢复。
-  useInsertionEffect(() => {
-    if (action === 'POP' || !location.state?.smoothScroll) return
-    const classes = document.documentElement.classList
-    classes.add('motion-safe:scroll-smooth')
-    queueMicrotask(() => classes.remove('motion-safe:scroll-smooth'))
-  }, [action, location])
-
   return (
     <div
       className={cn(

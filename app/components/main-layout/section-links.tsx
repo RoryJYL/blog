@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Link, useLinkClickHandler, useLocation } from 'react-router'
+import type { ComponentProps, MouseEvent, ReactNode } from 'react'
+import { Link } from 'react-router'
 import { cn } from '@/lib/tailwind-utils'
 
 export const sectionLinkClass = cn(
@@ -25,41 +25,46 @@ export function SectionLink({
   children,
   onSelect,
 }: SectionLinkProps) {
-  const { pathname, search } = useLocation()
   const hash = `#${encodeURIComponent(slug)}`
-  const navigate = useLinkClickHandler(
-    { pathname, search, hash },
-    { state: { smoothScroll: true } },
-  )
+
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    const target = document.getElementById(slug)
+    if (!target) return
+
+    event.preventDefault()
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth' })
+    history.replaceState(history.state, '', hash)
+    onSelect?.(slug)
+  }
 
   return (
     <a
       href={hash}
       className={cn(sectionLinkClass, className)}
       aria-current={active ? 'location' : undefined}
-      onClick={(event) => {
-        navigate(event)
-        if (event.defaultPrevented) onSelect?.(slug)
-      }}
+      onClick={handleClick}
     >
       {children}
     </a>
   )
 }
 
-type SectionLinksProps = {
+type SectionLinksProps = ComponentProps<'ul'> & {
   label: string
   href?: string
-  children: ReactNode
 }
 
-export function SectionLinks({ label, href, children }: SectionLinksProps) {
+export function SectionLinks({ label, href, ...listProps }: SectionLinksProps) {
   return (
-    <nav aria-label={label}>
+    <nav aria-label={label} className="flex min-h-0 flex-col">
       <h2 className="mb-2.75 border-b pb-2.5 text-[15px] font-semibold">
         {href ? <Link to={href}>{label}</Link> : label}
       </h2>
-      <ul>{children}</ul>
+      <ul {...listProps} />
     </nav>
   )
 }
