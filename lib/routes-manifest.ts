@@ -1,9 +1,9 @@
 import {
   POST_PAGE_SIZE,
-  publishedPosts,
-  publishedThoughts,
+  postLinks,
   THOUGHT_PAGE_SIZE,
-} from './content'
+  thoughtLinks,
+} from './content.server'
 
 /** 列表页路径：索引页是规范路径，分页从第 2 页开始带数字（第 1 页不重复出现） */
 function listRoutes(basePath: string, totalItems: number, pageSize: number) {
@@ -17,17 +17,14 @@ function listRoutes(basePath: string, totalItems: number, pageSize: number) {
   return routes
 }
 
-/**
- * 构建期全量静态路径清单。
- * `react-router.config.ts` 的 prerender 和 `scripts/gen-static.mjs` 的 sitemap 共用同一份。
- */
+/** 构建期预渲染路径清单。 */
 export function getStaticRoutes(): string[] {
   return [
     '/',
-    ...listRoutes('/posts', publishedPosts.length, POST_PAGE_SIZE),
-    ...listRoutes('/thoughts', publishedThoughts.length, THOUGHT_PAGE_SIZE),
-    ...publishedPosts.map((post) => post.url),
-    ...publishedThoughts.map((thought) => thought.url),
+    ...listRoutes('/posts', postLinks.length, POST_PAGE_SIZE),
+    ...listRoutes('/thoughts', thoughtLinks.length, THOUGHT_PAGE_SIZE),
+    ...postLinks.map((post) => post.url),
+    ...thoughtLinks.map((thought) => thought.url),
     '/gamer-profile/playstation',
     '/gamer-profile/steam',
     '/404',

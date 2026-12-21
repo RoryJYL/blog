@@ -1,6 +1,11 @@
 import { Link } from 'react-router'
-import { publishedPosts } from '@/lib/content'
+import { getRecentPosts } from '@/lib/content.server'
 import { pageMeta } from '@/lib/meta'
+import type { Route } from './+types/not-found'
+
+export function loader() {
+  return getRecentPosts()
+}
 
 export const meta = () => [
   ...pageMeta("页面不存在 | Rory's blog"),
@@ -8,9 +13,9 @@ export const meta = () => [
   { name: 'robots', content: 'noindex' },
 ]
 
-export default function NotFound() {
-  const recentPosts = publishedPosts.slice(0, 3)
-
+export default function NotFound({
+  loaderData: recentPosts,
+}: Route.ComponentProps) {
   return (
     <div className="py-24">
       <div className="mx-auto max-w-md text-center space-y-6">

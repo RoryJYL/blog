@@ -1,14 +1,6 @@
 import { useMemo } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link } from 'react-router'
 import { useActiveSection } from '@/hooks/use-active-section'
-import {
-  POST_PAGE_SIZE,
-  type Post,
-  publishedPosts,
-  publishedThoughts,
-  THOUGHT_PAGE_SIZE,
-  type Thought,
-} from '@/lib/content'
 import { preloadImage } from '@/lib/preload-image'
 import {
   SectionLink,
@@ -16,42 +8,50 @@ import {
   sectionLinkClass,
 } from '../main-layout/section-links'
 
-export function PostList({ currentSlug }: { currentSlug?: string }) {
-  const { pathname } = useLocation()
-  const { page } = useParams()
-  const isPost = pathname.startsWith('/post')
-  const infos: (Post | Thought)[] = isPost ? publishedPosts : publishedThoughts
-  const title = isPost ? '所有文章' : '所有絮语'
-  const href = isPost ? '/posts' : '/thoughts'
-  const size = isPost ? POST_PAGE_SIZE : THOUGHT_PAGE_SIZE
-  const start = (Number(page ?? 1) - 1) * size
+export type ContentLink = {
+  title: string
+  slug: string
+  url: string
+  headerImage?: string | null
+}
+
+type PostListProps = {
+  basePath: '/posts' | '/thoughts'
+  links: ContentLink[]
+  currentSlug?: string
+  pageItems?: ContentLink[]
+}
+
+export function PostList({
+  basePath,
+  links,
+  currentSlug,
+  pageItems,
+}: PostListProps) {
+  const title = basePath === '/posts' ? '所有文章' : '所有絮语'
   const sections = useMemo(
     () =>
-      currentSlug
-        ? []
-        : infos.slice(start, start + size).map((info) => ({
-            depth: 2,
-            slug: `entry-${info.slug}`,
-            value: info.title,
-          })),
-    [currentSlug, infos, start, size],
+      pageItems?.map((item) => ({
+        depth: 2,
+        slug: `entry-${item.slug}`,
+        value: item.title,
+      })) ?? [],
+    [pageItems],
   )
+  const sectionIds = new Set(sections.map((section) => section.slug))
   const activeId = useActiveSection(sections, {
     topLine: 0.34,
     highlightBeforeFirst: true,
   })
 
   return (
-    <SectionLinks label={title} href={href}>
-      {infos.map((info, index) => {
-        const section = sections[index - start]
-        if (section) {
+    <SectionLinks label={title} href={basePath}>
+      {links.map((info) => {
+        const id = `entry-${info.slug}`
+        if (sectionIds.has(id)) {
           return (
             <li key={info.slug}>
-              <SectionLink
-                slug={section.slug}
-                active={activeId === section.slug}
-              >
+              <SectionLink slug={id} active={activeId === id}>
                 {info.title}
               </SectionLink>
             </li>
@@ -59,7 +59,7 @@ export function PostList({ currentSlug }: { currentSlug?: string }) {
         }
         const current = currentSlug === info.slug
         const preloadCover =
-          !current && 'headerImage' in info
+          !current && info.headerImage
             ? () => preloadImage(info.headerImage)
             : undefined
         return (

@@ -31,12 +31,13 @@ pnpm images:sync --force # 同一 URL 换图后，重新获取所有尺寸
 
 ```
 app/
+├─ entry.client.tsx    # 正常页面由 React Router 接管，静态 404 只挂载页头按钮
 ├─ root.tsx            # html/head/body + Provider + Header/Footer
 ├─ routes.ts           # 路由表
 └─ routes/             # 每个路由一个模块
 content/               # MDX 原文，posts/ 与 thoughts/
 lib/
-├─ content.ts          # 内容查询（按日期排序、分页、相邻导航）
+├─ content.server.ts   # 构建期查询，按页面裁剪正文和导航索引
 ├─ routes-manifest.ts  # prerender 路径清单
 ├─ mdx.tsx             # MDX function-body → React 组件
 ├─ content-helpers.ts  # TOC / 摘要 / 阅读时长

@@ -1,4 +1,3 @@
-import { useParams } from 'react-router'
 import { AdjacentNav } from '@/app/components/adjacent-nav'
 import { BadgeList } from '@/app/components/badge-list'
 import GoTop from '@/app/components/go-top'
@@ -7,31 +6,27 @@ import { ArticleHeading } from '@/app/components/main-layout/article-heading'
 import { ArticleWrapper } from '@/app/components/markdown-components/article-wrapper'
 import { PostList } from '@/app/components/post-list'
 import TableOfContents from '@/app/components/toc'
-import { getAdjacentPosts, getPost } from '@/lib/content'
+import { getPost } from '@/lib/content.server'
 import { MDXContent } from '@/lib/mdx'
 import { pageMeta } from '@/lib/meta'
 import { getPostBadges } from '@/lib/post-utils'
 import { cn } from '@/lib/tailwind-utils'
-import NotFound from './not-found'
+import type { Route } from './+types/post'
 
-export const meta = ({ params }: { params: { slug: string } }) => {
-  const post = getPost(params.slug)
-
-  return pageMeta(
-    post ? `${post.title} | Rory's Blog` : "页面不存在 | Rory's blog",
-  )
+export function loader({ params }: Route.LoaderArgs) {
+  return getPost(params.slug)
 }
 
-export default function Post() {
-  const { slug } = useParams()
-  const post = slug ? getPost(slug) : undefined
+export const meta = ({ loaderData }: Route.MetaArgs) =>
+  pageMeta(
+    loaderData
+      ? `${loaderData.post.title} | Rory's Blog`
+      : "页面不存在 | Rory's blog",
+  )
 
-  if (!post) {
-    return <NotFound />
-  }
-
+export default function Post({ loaderData }: Route.ComponentProps) {
+  const { post, links, previous, next } = loaderData
   const { headerImage, title, toc } = post
-  const { previous, next } = getAdjacentPosts(post.slug)
   const badges = getPostBadges(post)
 
   return (
@@ -40,7 +35,7 @@ export default function Post() {
         right={
           <>
             {toc.length > 0 && <TableOfContents toc={toc} />}
-            <PostList currentSlug={post.slug} />
+            <PostList basePath="/posts" links={links} currentSlug={post.slug} />
           </>
         }
         main={

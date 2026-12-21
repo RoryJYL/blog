@@ -59,6 +59,7 @@ export function NavLinks({ onSelect }: { onSelect?: () => void }) {
     <Link
       key={link.href}
       to={link.href}
+      reloadDocument={pathname === '/404'}
       onClick={onSelect}
       aria-current={isNavLinkActive(link, pathname) ? 'page' : undefined}
       className={navLinkClass}

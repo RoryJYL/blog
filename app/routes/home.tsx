@@ -2,7 +2,7 @@ import { ArrowRight, Mail } from 'lucide-react'
 import { Link, useLoaderData } from 'react-router'
 import { EdgeGallery } from '@/app/components/home/edge-gallery'
 import { GithubIcon, SteamIcon } from '@/components/icons'
-import { getRecentUpdates } from '@/lib/content'
+import { getRecentUpdates } from '@/lib/content.server'
 import { pageMeta } from '@/lib/meta'
 import { cn } from '@/lib/tailwind-utils'
 

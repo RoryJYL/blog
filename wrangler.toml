@@ -1,6 +1,8 @@
 #:schema node_modules/wrangler/config-schema.json
 name = "blog"
 compatibility_date = "2026-11-21"
+# 只在 workers.dev 上开放预览地址，正式站继续使用自定义域名。
+preview_urls = true
 
 # 生产域名由 Worker 直接托管。routes 必须放在 [assets] 之前。
 routes = [{ pattern = "blog.rorytech.com", custom_domain = true }]
@@ -12,3 +14,6 @@ directory = "./build/client"
 not_found_handling = "404-page"
 # 站点的规范 URL 不带尾斜杠，避免将 /posts 重定向到 /posts/。
 html_handling = "drop-trailing-slash"
+
+# PR 的 wrangler preview 复用顶层静态资源配置。
+[previews]

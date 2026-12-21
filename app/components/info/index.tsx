@@ -1,11 +1,8 @@
 import { Card } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
-import { getTotalPostCount } from '@/lib/content'
 import { cn } from '@/lib/tailwind-utils'
 
-export function Info() {
-  const totalPost = getTotalPostCount()
-
+export function Info({ totalPost }: { totalPost: number }) {
   const contentInfoList = [
     {
       title: '文章',

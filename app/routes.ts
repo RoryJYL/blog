@@ -7,10 +7,8 @@ import {
 
 export default [
   index('routes/home.tsx'),
-  layout('routes/list-layout.tsx', [
-    route('posts/:page?', 'routes/posts.tsx'),
-    route('thoughts/:page?', 'routes/thoughts.tsx'),
-  ]),
+  route('posts/:page?', 'routes/posts.tsx'),
+  route('thoughts/:page?', 'routes/thoughts.tsx'),
   route('post/:slug', 'routes/post.tsx'),
   route('thought/:slug', 'routes/thought.tsx'),
   layout('routes/gamer-layout.tsx', [

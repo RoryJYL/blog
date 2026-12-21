@@ -1,34 +1,22 @@
-import { useParams } from 'react-router'
-import { WritingFeed } from '@/app/components/main-layout/writing-feed'
-import { Pagination } from '@/app/components/pagination'
+import { ListLayout } from '@/app/components/main-layout/list-layout'
 import { ThoughtCard } from '@/app/components/thought-card'
-import { getThoughts } from '@/lib/content'
+import { getThoughts } from '@/lib/content.server'
 import { pageMeta } from '@/lib/meta'
+import type { Route } from './+types/thoughts'
 
-export const meta = ({ params }: { params: { page?: string } }) =>
+export function loader({ params }: Route.LoaderArgs) {
+  return getThoughts(Number(params.page ?? 1))
+}
+
+export const meta = ({ params }: Route.MetaArgs) =>
   pageMeta(`絮语列表: 第 ${params.page ?? '1'} 页 | Rory's Blog`)
 
-export default function Thoughts() {
-  const { page } = useParams()
-  const pageNumber = page ? Number.parseInt(page, 10) : 1
-  const { totalPages, page: currentPage, thoughts } = getThoughts(pageNumber)
-
+export default function Thoughts({ loaderData }: Route.ComponentProps) {
   return (
-    <>
-      <WritingFeed title="絮语">
-        {thoughts.map((thought) => (
-          <ThoughtCard
-            key={thought.slug}
-            thought={thought}
-            href={thought.url}
-          />
-        ))}
-      </WritingFeed>
-      <Pagination
-        basePath="/thoughts"
-        totalPages={totalPages}
-        currentPage={currentPage}
-      />
-    </>
+    <ListLayout basePath="/thoughts" {...loaderData}>
+      {loaderData.items.map((thought) => (
+        <ThoughtCard key={thought.slug} thought={thought} href={thought.url} />
+      ))}
+    </ListLayout>
   )
 }

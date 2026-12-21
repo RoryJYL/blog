@@ -1,13 +1,23 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import type { Post } from '@/lib/content'
+import type { Post } from '@/.velite'
 import { MDXContent } from '@/lib/mdx'
 import { cn } from '@/lib/tailwind-utils'
 import { ArticleHeading } from '../main-layout/article-heading'
 import { ArticleWrapper } from '../markdown-components/article-wrapper'
 
 type PostCardProps = {
-  post: Post
+  post: Pick<
+    Post,
+    | 'slug'
+    | 'title'
+    | 'url'
+    | 'displayDate'
+    | 'category'
+    | 'headerImage'
+    | 'headerImageSize'
+    | 'intro'
+  >
   isFirst?: boolean
 }
 

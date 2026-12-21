@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import type { Post, Thought } from '@/lib/content'
 import { cn } from '@/lib/tailwind-utils'
 
 const headingClass = cn(
@@ -11,7 +10,12 @@ export function ArticleHeading({
   item,
   href,
 }: {
-  item: Post | Thought
+  item: {
+    title: string
+    displayDate: string
+    category?: string
+    readingTime?: { text: string }
+  }
   href?: string
 }) {
   const { title, displayDate, readingTime } = item
@@ -64,8 +68,8 @@ export function ArticleHeading({
         )}
       >
         <time dateTime={displayDate}>{displayDate}</time>
-        {'category' in item && <span>{item.category}</span>}
-        {!href && <span>{readingTime.text}</span>}
+        {item.category && <span>{item.category}</span>}
+        {!href && readingTime && <span>{readingTime.text}</span>}
       </div>
     </header>
   )

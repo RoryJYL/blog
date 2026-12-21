@@ -1,4 +1,4 @@
-import type { Post } from '@/lib/content'
+import type { Post } from '@/.velite'
 
 export type PostBadge = {
   name: string

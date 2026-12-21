@@ -1,33 +1,33 @@
-import { useParams } from 'react-router'
 import { AdjacentNav } from '@/app/components/adjacent-nav'
 import MainLayout from '@/app/components/main-layout'
 import { PostList } from '@/app/components/post-list'
 import { ThoughtCard } from '@/app/components/thought-card'
-import { getAdjacentThoughts, getThought } from '@/lib/content'
+import { getThought } from '@/lib/content.server'
 import { pageMeta } from '@/lib/meta'
-import NotFound from './not-found'
+import type { Route } from './+types/thought'
 
-export const meta = ({ params }: { params: { slug: string } }) => {
-  const thought = getThought(params.slug)
-
-  return pageMeta(
-    thought ? `${thought.title} | Rory's Blog` : "页面不存在 | Rory's blog",
-  )
+export function loader({ params }: Route.LoaderArgs) {
+  return getThought(params.slug)
 }
 
-export default function Thought() {
-  const { slug } = useParams()
-  const thought = slug ? getThought(slug) : undefined
+export const meta = ({ loaderData }: Route.MetaArgs) =>
+  pageMeta(
+    loaderData
+      ? `${loaderData.thought.title} | Rory's Blog`
+      : "页面不存在 | Rory's blog",
+  )
 
-  if (!thought) {
-    return <NotFound />
-  }
-
-  const { previous, next } = getAdjacentThoughts(thought.slug)
-
+export default function Thought({ loaderData }: Route.ComponentProps) {
+  const { thought, links, previous, next } = loaderData
   return (
     <MainLayout
-      right={<PostList currentSlug={thought.slug} />}
+      right={
+        <PostList
+          basePath="/thoughts"
+          links={links}
+          currentSlug={thought.slug}
+        />
+      }
       main={
         <>
           <ThoughtCard thought={thought} />
