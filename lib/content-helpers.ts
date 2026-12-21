@@ -100,11 +100,3 @@ export function buildExcerpt(content: string): string {
     .replace(/\n/g, ' ') // 将换行符替换为空格
     .trim()
 }
-
-/**
- * 正文第一张图作为封面
- */
-export function firstImage(content: string): string | null {
-  const match = content.match(/!\[.*?\]\((.*?)\)/)
-  return match ? match[1] : null
-}

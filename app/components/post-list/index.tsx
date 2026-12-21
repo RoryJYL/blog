@@ -2,7 +2,11 @@ import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { useActiveSection } from '@/hooks/use-active-section'
 import { preloadImage } from '@/lib/preload-image'
-import { SectionLinks, sectionLinkClass } from '../main-layout/section-links'
+import {
+  SectionLink,
+  SectionLinks,
+  sectionLinkClass,
+} from '../main-layout/section-links'
 
 export type ContentLink = {
   title: string
@@ -44,22 +48,28 @@ export function PostList({
     <SectionLinks label={title} href={basePath}>
       {links.map((info) => {
         const id = `entry-${info.slug}`
-        const onPage = sectionIds.has(id)
-        const current = onPage ? activeId === id : currentSlug === info.slug
+        if (sectionIds.has(id)) {
+          return (
+            <li key={info.slug}>
+              <SectionLink slug={id} active={activeId === id}>
+                {info.title}
+              </SectionLink>
+            </li>
+          )
+        }
+        const current = currentSlug === info.slug
         const preloadCover =
-          !onPage && !current && info.headerImage
+          !current && info.headerImage
             ? () => preloadImage(info.headerImage)
             : undefined
         return (
           <li key={info.slug}>
             <Link
               className={sectionLinkClass}
-              to={onPage ? `#${id}` : info.url}
+              to={info.url}
               onMouseEnter={preloadCover}
               onFocus={preloadCover}
-              aria-current={
-                current ? (onPage ? 'location' : 'page') : undefined
-              }
+              aria-current={current ? 'page' : undefined}
             >
               {info.title}
             </Link>

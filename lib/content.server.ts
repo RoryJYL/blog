@@ -57,6 +57,7 @@ export function getPosts(page: number) {
     items: items.map((post) => ({
       ...toLink(post),
       headerImage: post.headerImage,
+      headerImageSize: post.headerImageSize,
       displayDate: post.displayDate,
       category: post.category,
       intro: post.intro,
@@ -109,6 +110,7 @@ export function getPost(slug: string) {
     post: {
       ...detail(post),
       headerImage: post.headerImage,
+      headerImageSize: post.headerImageSize,
       category: post.category,
       tags: post.tags,
       toc: post.toc,

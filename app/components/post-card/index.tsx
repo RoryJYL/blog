@@ -15,6 +15,7 @@ type PostCardProps = {
     | 'displayDate'
     | 'category'
     | 'headerImage'
+    | 'headerImageSize'
     | 'intro'
   >
   isFirst?: boolean
@@ -30,11 +31,12 @@ export function PostCard({ post, isFirst = false }: PostCardProps) {
         <Link to={url} tabIndex={-1} className="block">
           <img
             className={cn(
-              'mt-4.5 mb-4 aspect-[auto_3/1] h-auto w-full',
+              'mt-4.5 mb-4 h-auto w-full',
               'rounded-[8px] bg-muted',
               'mobile:mt-3.75 mobile:mb-3',
             )}
             src={headerImage}
+            {...post.headerImageSize}
             alt={title}
             loading={isFirst ? 'eager' : 'lazy'}
           />

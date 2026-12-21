@@ -18,6 +18,11 @@ type GoTopProps = {
   toc?: TocItem[]
 }
 
+function scrollToTop() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, left: 0, behavior: reduce ? 'instant' : 'smooth' })
+}
+
 export default function GoTop({ toc }: GoTopProps) {
   const [open, setOpen] = useState(false)
   const [showTop, setShowTop] = useState(false)
@@ -52,23 +57,23 @@ export default function GoTop({ toc }: GoTopProps) {
           <SheetContent
             ref={sheetRef}
             side="bottom"
-            className="max-h-[70vh]"
+            className="flex max-h-[70vh] flex-col p-8"
             onOpenAutoFocus={(event) => {
               // Radix 默认跳过链接，会直接聚焦关闭按钮。
-              const firstLink = sheetRef.current?.querySelector('a')
-              if (!firstLink) return
+              const sheet = sheetRef.current
+              const link =
+                sheet?.querySelector<HTMLAnchorElement>('a[aria-current]') ??
+                sheet?.querySelector('a')
+              if (!link) return
               event.preventDefault()
-              firstLink.focus({ preventScroll: true })
+              link.focus({ preventScroll: true })
             }}
           >
             <SheetHeader className="sr-only">
               <SheetTitle>文章目录</SheetTitle>
               <SheetDescription>文章目录</SheetDescription>
             </SheetHeader>
-            {/* p-2 给 focus ring 留空间，overflow 会裁剪外扩的 ring */}
-            <div className="max-h-[calc(70vh-3rem)] overflow-y-auto p-2">
-              <TableOfContents toc={toc} onItemClick={() => setOpen(false)} />
-            </div>
+            <TableOfContents toc={toc} onItemClick={() => setOpen(false)} />
           </SheetContent>
         </Sheet>
       )}
@@ -77,7 +82,7 @@ export default function GoTop({ toc }: GoTopProps) {
         aria-label="回到顶部"
         aria-hidden={!showTop}
         tabIndex={showTop ? 0 : -1}
-        onClick={() => window.scrollTo(0, 0)}
+        onClick={scrollToTop}
         className={cn(
           'flex items-center justify-center w-10 h-10',
           'bg-secondary rounded shadow-sm',

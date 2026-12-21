@@ -15,7 +15,7 @@ export function ArticleWrapper({ children }: React.PropsWithChildren) {
         '[--tw-prose-quotes:var(--muted-foreground)]!',
         '[--tw-prose-quote-borders:var(--border)]!',
         '[--tw-prose-hr:var(--border)]!',
-        'prose-headings:scroll-mt-[max(calc(var(--header-height)+16px),15vh)]',
+        'prose-headings:scroll-mt-[calc(var(--header-height)+var(--content-top))]',
         '[&_:is(h2,h3,h4)]:mt-[1.9em] [&_:is(h2,h3,h4)]:mb-[0.8em]',
         '[&_:is(h2,h3,h4)]:leading-[1.5]',
         'prose-h2:text-[1.32em] prose-h3:text-[1.14em]',

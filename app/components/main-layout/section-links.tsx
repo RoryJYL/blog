@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/lib/tailwind-utils'
 
@@ -10,19 +10,61 @@ export const sectionLinkClass = cn(
   'aria-[current]:font-semibold aria-[current]:text-foreground',
 )
 
-type SectionLinksProps = {
-  label: string
-  href?: string
+type SectionLinkProps = {
+  slug: string
+  active: boolean
+  className?: string
   children: ReactNode
+  onSelect?: (slug: string) => void
 }
 
-export function SectionLinks({ label, href, children }: SectionLinksProps) {
+export function SectionLink({
+  slug,
+  active,
+  className,
+  children,
+  onSelect,
+}: SectionLinkProps) {
+  const hash = `#${encodeURIComponent(slug)}`
+
+  function handleClick(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    const target = document.getElementById(slug)
+    if (!target) return
+
+    event.preventDefault()
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reduce ? 'instant' : 'smooth' })
+    history.replaceState(history.state, '', hash)
+    onSelect?.(slug)
+  }
+
   return (
-    <nav aria-label={label}>
+    <a
+      href={hash}
+      className={cn(sectionLinkClass, className)}
+      aria-current={active ? 'location' : undefined}
+      onClick={handleClick}
+    >
+      {children}
+    </a>
+  )
+}
+
+type SectionLinksProps = ComponentProps<'ul'> & {
+  label: string
+  href?: string
+}
+
+export function SectionLinks({ label, href, ...listProps }: SectionLinksProps) {
+  return (
+    <nav aria-label={label} className="flex min-h-0 flex-col">
       <h2 className="mb-2.75 border-b pb-2.5 text-[15px] font-semibold">
         {href ? <Link to={href}>{label}</Link> : label}
       </h2>
-      <ul>{children}</ul>
+      <ul {...listProps} />
     </nav>
   )
 }

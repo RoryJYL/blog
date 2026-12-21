@@ -44,8 +44,8 @@ export function Layout({ children }: { children: ReactNode }) {
                   className={cn(
                     'flex min-h-svh flex-col wrap-anywhere',
                     '[--site-gutter:max(7.25%,(100%-1120px)/2)]',
-                    '[--content-top:16px]',
-                    'mobile:[--site-gutter:22px]',
+                    '[--content-top:24px]',
+                    'mobile:[--site-gutter:22px] mobile:[--content-top:16px]',
                   )}
                 >
                   <Header />

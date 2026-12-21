@@ -46,11 +46,12 @@ export default function Post({ loaderData }: Route.ComponentProps) {
                 <img
                   key={headerImage}
                   className={cn(
-                    'mt-6.25 mb-7.25 aspect-[auto_3/1] h-auto w-full',
+                    'mt-6.25 mb-7.25 h-auto w-full',
                     'rounded-[8px] bg-muted',
                     'mobile:my-4.5',
                   )}
                   src={headerImage}
+                  {...post.headerImageSize}
                   alt={title}
                 />
               )}
