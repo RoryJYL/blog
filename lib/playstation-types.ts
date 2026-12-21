@@ -1,3 +1,5 @@
+import type { GamePreview } from './game-profile'
+
 export interface TrophyCount {
   bronze: number
   silver: number
@@ -15,6 +17,7 @@ export interface Game {
   platform: Platform
   npCommunicationId: string
   detailsUrl: string | null
+  detailsPreview?: GamePreview<TrophyDetail>
 }
 
 export interface ProfileSummary<T = Game> {

@@ -1,11 +1,11 @@
-import { gameDetailsUrl, gameProfile } from './game-profile'
+import { gameDetailsUrl, gamePreview, gameProfile } from './game-profile'
 import type {
   SteamAchievementDetail,
   SteamGame,
   SteamProfileSummary,
 } from './steam-types'
 
-type ApiGame = Omit<SteamGame, 'detailsUrl'> & {
+type ApiGame = Omit<SteamGame, 'detailsUrl' | 'detailsPreview'> & {
   achievementDetails?: { achievements: SteamAchievementDetail[] }
 }
 
@@ -25,11 +25,12 @@ function selectAchievement(
 }
 
 async function summarizeGame(game: ApiGame): Promise<SteamGame> {
-  const achievements = game.achievementDetails?.achievements
+  const achievements =
+    game.achievementDetails?.achievements.map(selectAchievement)
   const detailsUrl = await gameDetailsUrl(
     'achievement-details',
     game.appId,
-    () => achievements && { achievements: achievements.map(selectAchievement) },
+    achievements && { achievements },
   )
   return {
     appId: game.appId,
@@ -40,6 +41,7 @@ async function summarizeGame(game: ApiGame): Promise<SteamGame> {
     earnedAchievements: game.earnedAchievements,
     totalAchievements: game.totalAchievements,
     detailsUrl,
+    detailsPreview: gamePreview(achievements),
   }
 }
 

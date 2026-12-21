@@ -1,0 +1,42 @@
+.game-details-scroll {
+  --thumb-ink: var(--foreground);
+  --thumb: color-mix(in srgb, var(--thumb-ink) 22%, transparent);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--thumb) transparent;
+}
+
+/* 补齐列表前保留滚动区域，避免滑块从长变短。 */
+.game-details-scroll:has([aria-busy="true"]) {
+  --thumb-ink: transparent;
+}
+
+@media (pointer: fine) and (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar) {
+    .game-details-scroll {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+
+    .game-details-scroll::-webkit-scrollbar {
+      width: 12px;
+    }
+
+    .game-details-scroll::-webkit-scrollbar-track {
+      margin-block: 42px 10px;
+    }
+
+    /* 透明边框保留 12px 拖动区域，滑块本身只占 4px。 */
+    .game-details-scroll::-webkit-scrollbar-thumb {
+      border: 4px solid transparent;
+      border-radius: 999px;
+      background: var(--thumb) padding-box;
+    }
+
+    .game-details-scroll::-webkit-scrollbar-thumb:hover,
+    .game-details-scroll::-webkit-scrollbar-thumb:active {
+      border-inline-width: 3px;
+      background-color: color-mix(in srgb, var(--thumb-ink) 40%, transparent);
+    }
+  }
+}

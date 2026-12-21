@@ -1,3 +1,5 @@
+import type { GamePreview } from './game-profile'
+
 export interface SteamAchievementDetail {
   name: string
   displayName: string
@@ -18,6 +20,7 @@ export interface SteamGame {
   earnedAchievements: number
   totalAchievements: number
   detailsUrl: string | null
+  detailsPreview?: GamePreview<SteamAchievementDetail>
 }
 
 export interface SteamProfileSummary<T = SteamGame> {

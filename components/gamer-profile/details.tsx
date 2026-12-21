@@ -2,6 +2,7 @@ import { type ReactNode, useRef } from 'react'
 import { type MotionStyle, motion, useScroll, useTransform } from 'motion/react'
 import { CloseCircleIcon } from '@/components/icons'
 import { cn } from '@/lib/tailwind-utils'
+import './scrollbar.css'
 
 type GameDialogProps = {
   layoutId: string
@@ -49,7 +50,7 @@ export function GameDialog({
       <motion.div
         layoutId={layoutId}
         className={cn(
-          'relative flex h-[85%] w-[95%] max-w-125 flex-col md:h-[90%]',
+          'relative flex h-[85%] max-h-[972px] w-[95%] max-w-125 flex-col md:h-[90%]',
           'overflow-hidden rounded-xl bg-secondary',
         )}
       >
@@ -85,20 +86,25 @@ export function GameDetails({ heroHeight, children }: GameDetailsProps) {
     progress,
     (value) => `${heroHeight * (1 - value)}px`,
   )
+  const exit = { opacity: 0, transition: { duration: 0.1 } }
 
+  // 遮罩随卡片缩放。滚动区保持最终尺寸，由卡片边界逐渐露出内容。
   return (
-    <motion.div
-      ref={container}
-      style={
-        { '--fade-stop': stop, '--hero-progress': progress } as MotionStyle
-      }
-      className={cn(
-        'relative overflow-auto',
-        'bg-[linear-gradient(transparent,var(--secondary)_var(--fade-stop))]',
-        'px-4 pb-4',
-      )}
-    >
-      {children}
-    </motion.div>
+    <>
+      <motion.div
+        exit={exit}
+        style={{ '--fade-stop': stop } as MotionStyle}
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(transparent,var(--secondary)_var(--fade-stop))]"
+      />
+      <motion.div
+        ref={container}
+        layout
+        exit={exit}
+        style={{ '--hero-progress': progress } as MotionStyle}
+        className="game-details-scroll relative flex-1 overflow-x-hidden overflow-y-auto px-4 pb-4"
+      >
+        {children}
+      </motion.div>
+    </>
   )
 }

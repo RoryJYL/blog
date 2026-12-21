@@ -1,7 +1,7 @@
-import { gameDetailsUrl, gameProfile } from './game-profile'
+import { gameDetailsUrl, gamePreview, gameProfile } from './game-profile'
 import type { Game, ProfileSummary, TrophyDetail } from './playstation-types'
 
-type ApiGame = Omit<Game, 'detailsUrl'> & {
+type ApiGame = Omit<Game, 'detailsUrl' | 'detailsPreview'> & {
   trophyDetails?: { trophies: TrophyDetail[] }
 }
 
@@ -20,11 +20,11 @@ function selectTrophy(trophy: TrophyDetail): TrophyDetail {
 
 async function summarizeGame(game: ApiGame): Promise<Game> {
   const { bronze, silver, gold, platinum } = game.earnedTrophies
-  const trophies = game.trophyDetails?.trophies
+  const trophies = game.trophyDetails?.trophies.map(selectTrophy)
   const detailsUrl = await gameDetailsUrl(
     'trophy-details',
     game.npCommunicationId,
-    () => trophies && { trophies: trophies.map(selectTrophy) },
+    trophies && { trophies },
   )
   return {
     title: game.title,
@@ -34,6 +34,7 @@ async function summarizeGame(game: ApiGame): Promise<Game> {
     npCommunicationId: game.npCommunicationId,
     completedAt: game.completedAt,
     detailsUrl,
+    detailsPreview: gamePreview(trophies),
   }
 }
 

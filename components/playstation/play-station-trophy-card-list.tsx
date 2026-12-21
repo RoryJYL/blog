@@ -1,8 +1,12 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { memo, useId, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { DetailList } from '@/components/gamer-profile/detail-list'
+import { DetailItem } from '@/components/gamer-profile/detail-item'
+import {
+  DetailList,
+  loadGameDetails,
+} from '@/components/gamer-profile/detail-list'
 import { GameDetails, GameDialog } from '@/components/gamer-profile/details'
 import {
   gameCardClass,
@@ -46,71 +50,102 @@ export default function PlayStationTrophyCardList({
       </AnimatePresence>
       <div data-game-list="playstation" className={gameGridClass}>
         {games.map((game, index) => (
-          <motion.button
-            type="button"
-            aria-haspopup="dialog"
-            layoutId={`card-${game.npCommunicationId}-${id}`}
-            key={`card-${game.npCommunicationId}-${id}`}
-            data-game-id={game.npCommunicationId}
-            data-completed-at={game.completedAt ?? ''}
-            data-earned={Object.values(game.earnedTrophies).reduce(
-              (total, n) => total + n,
-              0,
-            )}
-            onClick={() => setActive(game)}
-            className={cn(
-              gameCardClass,
-              '@container items-center gap-3.5 p-4 max-560:gap-3 max-560:p-3',
-            )}
-          >
-            <motion.span
-              layoutId={`image-${game.npCommunicationId}-${id}`}
-              className={cn(
-                'relative size-[min(26cqi,5.5rem)] shrink-0',
-                'overflow-hidden rounded-md',
-              )}
-            >
-              <GameCover game={game} loading={index < 3 ? 'eager' : 'lazy'} />
-              <PlatformIcon
-                platform={game.platform}
-                className={cn(
-                  'absolute inset-x-0 bottom-0 flex h-4 w-full justify-center',
-                  'bg-black/75 text-white',
-                )}
-              />
-            </motion.span>
-            <span className="flex min-w-0 flex-col gap-1.5">
-              <motion.span
-                layoutId={`title-${game.npCommunicationId}-${id}`}
-                className={cn(gameTitleClass, '@max-[18rem]:text-[16px]')}
-              >
-                {game.title}
-              </motion.span>
-              <motion.span
-                layoutId={`trophies-${game.npCommunicationId}-${id}`}
-                className={cn(
-                  'flex flex-wrap items-center gap-x-2.5 gap-y-1',
-                  'text-[15px] text-copy tabular-nums',
-                  '@max-[18rem]:gap-x-1.5 @max-[18rem]:text-sm',
-                )}
-              >
-                {showTrophies.map((trophy) => (
-                  <TrophyIcon
-                    key={trophy}
-                    type={trophy}
-                    count={game.earnedTrophies[trophy]}
-                  />
-                ))}
-              </motion.span>
-              <span className="text-sm text-muted-foreground tabular-nums">
-                {game.completedAt?.split('T')[0] ?? '白金时间未知'}
-              </span>
-            </span>
-          </motion.button>
+          <TrophyCard
+            key={game.npCommunicationId}
+            game={game}
+            id={id}
+            active={active === game}
+            loading={index < 3 ? 'eager' : 'lazy'}
+            onOpen={setActive}
+          />
         ))}
       </div>
     </>
   )
+}
+
+type TrophyCardProps = {
+  game: Game
+  id: string
+  active: boolean
+  loading: 'eager' | 'lazy'
+  onOpen: (game: Game) => void
+}
+
+// 只让选中的卡片参与开合时的布局测量。
+const TrophyCard = memo(function TrophyCard({
+  game,
+  id,
+  active,
+  loading,
+  onOpen,
+}: TrophyCardProps) {
+  return (
+    <motion.button
+      type="button"
+      aria-haspopup="dialog"
+      aria-expanded={active}
+      layoutId={`card-${game.npCommunicationId}-${id}`}
+      data-game-id={game.npCommunicationId}
+      data-completed-at={game.completedAt ?? ''}
+      data-earned={Object.values(game.earnedTrophies).reduce(
+        (total, n) => total + n,
+        0,
+      )}
+      onClick={() => {
+        loadGameDetails(game.detailsUrl, 'trophies')
+        onOpen(game)
+      }}
+      className={cn(
+        gameCardClass,
+        '@container items-center gap-3.5 p-4 max-560:gap-3 max-560:p-3',
+      )}
+    >
+      <motion.span
+        layoutId={`image-${game.npCommunicationId}-${id}`}
+        className={cn(
+          'relative size-[min(26cqi,5.5rem)] shrink-0',
+          'overflow-hidden rounded-md',
+        )}
+      >
+        <GameCover game={game} loading={loading} />
+        <PlatformIcon
+          platform={game.platform}
+          className={cn(
+            'absolute inset-x-0 bottom-0 flex h-4 w-full justify-center',
+            'bg-black/75 text-white',
+          )}
+        />
+      </motion.span>
+      <span className="flex min-w-0 flex-col gap-1.5">
+        <motion.span
+          layoutId={`title-${game.npCommunicationId}-${id}`}
+          className={cn(gameTitleClass, '@max-[18rem]:text-[16px]')}
+        >
+          {game.title}
+        </motion.span>
+        <motion.span
+          layoutId={`trophies-${game.npCommunicationId}-${id}`}
+          className={cn(
+            'flex flex-wrap items-center gap-x-2.5 gap-y-1',
+            'text-[15px] text-copy tabular-nums',
+            '@max-[18rem]:gap-x-1.5 @max-[18rem]:text-sm',
+          )}
+        >
+          <TrophyCounts counts={game.earnedTrophies} />
+        </motion.span>
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {game.completedAt?.split('T')[0] ?? '白金时间未知'}
+        </span>
+      </span>
+    </motion.button>
+  )
+})
+
+function TrophyCounts({ counts }: { counts: Game['earnedTrophies'] }) {
+  return showTrophies.map((type) => (
+    <TrophyIcon key={type} type={type} count={counts[type]} />
+  ))
 }
 
 // 卡片最大 88px。只向支持缩放的图片服务请求两倍尺寸的封面。
@@ -156,6 +191,10 @@ function GameCover({
 }
 
 function ListCard({ active, id }: { active: Game; id: string }) {
+  const showSpoilers = usePlaystationStore(
+    (state) => state.showPossibleSpoilerTrophies,
+  )
+
   return (
     <>
       <motion.div
@@ -191,69 +230,32 @@ function ListCard({ active, id }: { active: Game; id: string }) {
             layoutId={`trophies-${active.npCommunicationId}-${id}`}
             className="flex flex-wrap items-center gap-x-2 gap-y-1"
           >
-            {showTrophies.map((trophy) => (
-              <TrophyIcon
-                key={trophy}
-                type={trophy}
-                count={active.earnedTrophies[trophy]}
-              />
-            ))}
+            <TrophyCounts counts={active.earnedTrophies} />
           </motion.div>
         </motion.div>
-        <motion.div
-          layout
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="h-fit pb-2 flex flex-col items-start gap-4 overflow-auto"
+        <DetailList
+          url={active.detailsUrl}
+          field="trophies"
+          preview={active.detailsPreview}
+          showSpoilers={showSpoilers}
         >
-          <DetailList url={active.detailsUrl} field="trophies">
-            {(trophies) =>
-              trophies.map((trophy) => (
-                <TrophyItem key={trophy.trophyId} trophy={trophy} />
-              ))
-            }
-          </DetailList>
-        </motion.div>
+          {renderTrophy}
+        </DetailList>
       </GameDetails>
     </>
   )
 }
 
-function TrophyItem({ trophy }: { trophy: TrophyDetail }) {
-  const showPossibleSpoilerTrophies = usePlaystationStore(
-    (state) => state.showPossibleSpoilerTrophies,
-  )
-
-  if (!trophy.earned || !trophy.earnedDateTime) {
-    return null
-  }
-
-  if (!showPossibleSpoilerTrophies && trophy.trophyHidden) {
-    return null
-  }
-
+function renderTrophy(trophy: TrophyDetail, loading: 'eager' | 'lazy') {
   return (
-    <div className="flex w-full gap-3 sm:gap-4">
-      <img
-        src={trophy.trophyIconUrl}
-        loading="lazy"
-        alt={trophy.trophyName}
-        width={200}
-        height={200}
-        className="size-12 sm:size-20 shrink-0 rounded object-cover"
-      />
-      <div className="flex min-w-0 flex-col justify-between flex-1">
-        <div className="flex flex-col">
-          <div className="font-medium">{trophy.trophyName}</div>
-          <div className="text-sm text-muted-foreground">
-            {trophy.trophyDetail}
-          </div>
-        </div>
-        <div className="text-sm text-muted-foreground">
-          {trophy.earnedDateTime.split('T')[0]}
-        </div>
-      </div>
+    <DetailItem
+      key={trophy.trophyId}
+      title={trophy.trophyName}
+      description={trophy.trophyDetail}
+      iconUrl={trophy.trophyIconUrl}
+      date={trophy.earnedDateTime}
+      loading={loading}
+    >
       <img
         src={`https://ab84760.webp.li/play-station/${trophy.trophyType}.png`}
         alt={trophy.trophyType}
@@ -261,40 +263,6 @@ function TrophyItem({ trophy }: { trophy: TrophyDetail }) {
         height={100}
         className="object-contain my-auto size-8 sm:size-12 shrink-0"
       />
-    </div>
-  )
-}
-
-export const CloseIcon = () => {
-  return (
-    <motion.svg
-      initial={{
-        opacity: 0,
-      }}
-      animate={{
-        opacity: 1,
-      }}
-      exit={{
-        opacity: 0,
-        transition: {
-          duration: 0.05,
-        },
-      }}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-4 w-4 text-black"
-    >
-      <title>Close</title>
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M18 6l-12 12" />
-      <path d="M6 6l12 12" />
-    </motion.svg>
+    </DetailItem>
   )
 }

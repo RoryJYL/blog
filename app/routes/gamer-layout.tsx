@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { Outlet } from 'react-router'
 import { GamerProfileNav } from '@/components/gamer-profile-nav'
 import { cn } from '@/lib/tailwind-utils'
@@ -17,7 +18,9 @@ export default function GamerLayout() {
       )}
     >
       <GamerProfileNav />
-      <Outlet />
+      <MotionConfig reducedMotion="user">
+        <Outlet />
+      </MotionConfig>
     </div>
   )
 }
