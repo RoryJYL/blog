@@ -53,7 +53,7 @@ export default defineConfig({
   root: 'content',
   // 校验失败直接让构建失败，而不是静默跳过文件
   strict: true,
-  // 在生成客户端会导入的 JSON 前移除草稿。
+  // 在生成内容数据前移除草稿。
   prepare(data) {
     data.posts = data.posts.filter((post) => !post.draft)
     data.thoughts = data.thoughts.filter((thought) => !thought.draft)

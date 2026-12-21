@@ -1,6 +1,24 @@
-import { Link } from 'react-router'
-import { publishedPosts } from '@/lib/content'
+import { useLayoutEffect } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { getRecentPosts } from '@/lib/content.server'
 import { pageMeta } from '@/lib/meta'
+import type { Route } from './+types/not-found'
+
+// 静态 404.html 可能出现在 /post/:slug 等地址。先按预渲染的 /404
+// 匹配路由，再用 mask 保留访客输入的地址和后退历史。
+let originalURL: string | undefined
+if (
+  typeof document !== 'undefined' &&
+  document.getElementById('not-found') &&
+  location.pathname !== '/404'
+) {
+  originalURL = location.pathname + location.search + location.hash
+  history.replaceState(history.state, '', '/404')
+}
+
+export function loader() {
+  return getRecentPosts()
+}
 
 export const meta = () => [
   ...pageMeta("页面不存在 | Rory's blog"),
@@ -8,11 +26,18 @@ export const meta = () => [
   { name: 'robots', content: 'noindex' },
 ]
 
-export default function NotFound() {
-  const recentPosts = publishedPosts.slice(0, 3)
+export default function NotFound({
+  loaderData: recentPosts,
+}: Route.ComponentProps) {
+  const navigate = useNavigate()
+  useLayoutEffect(() => {
+    if (!originalURL) return
+    navigate('/404', { replace: true, mask: originalURL })
+    originalURL = undefined
+  }, [navigate])
 
   return (
-    <div className="py-24">
+    <div id="not-found" className="py-24">
       <div className="mx-auto max-w-md text-center space-y-6">
         <p className="text-7xl font-bold text-primary/20">404</p>
         <div className="space-y-2">

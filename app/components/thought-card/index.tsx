@@ -1,10 +1,11 @@
-import type { Thought } from '@/lib/content'
+import type { Thought } from '@/.velite'
 import { MDXContent } from '@/lib/mdx'
 import { ArticleHeading } from '../main-layout/article-heading'
 import { ArticleWrapper } from '../markdown-components/article-wrapper'
 
 type ThoughtCardProps = {
-  thought: Thought
+  thought: Pick<Thought, 'slug' | 'title' | 'displayDate' | 'code'> &
+    Partial<Pick<Thought, 'readingTime'>>
   href?: string
 }
 

@@ -1,30 +1,22 @@
-import { useParams } from 'react-router'
-import { WritingFeed } from '@/app/components/main-layout/writing-feed'
-import { Pagination } from '@/app/components/pagination'
+import { ListLayout } from '@/app/components/main-layout/list-layout'
 import { PostCard } from '@/app/components/post-card'
-import { getPosts } from '@/lib/content'
+import { getPosts } from '@/lib/content.server'
 import { pageMeta } from '@/lib/meta'
+import type { Route } from './+types/posts'
 
-export const meta = ({ params }: { params: { page?: string } }) =>
+export function loader({ params }: Route.LoaderArgs) {
+  return getPosts(Number(params.page ?? 1))
+}
+
+export const meta = ({ params }: Route.MetaArgs) =>
   pageMeta(`文章列表: 第 ${params.page ?? '1'} 页 | Rory's Blog`)
 
-export default function Posts() {
-  const { page } = useParams()
-  const pageNumber = page ? Number.parseInt(page, 10) : 1
-  const { totalPages, page: currentPage, posts } = getPosts(pageNumber)
-
+export default function Posts({ loaderData }: Route.ComponentProps) {
   return (
-    <>
-      <WritingFeed title="文章">
-        {posts.map((post, index) => (
-          <PostCard key={post.slug} post={post} isFirst={index === 0} />
-        ))}
-      </WritingFeed>
-      <Pagination
-        basePath="/posts"
-        totalPages={totalPages}
-        currentPage={currentPage}
-      />
-    </>
+    <ListLayout basePath="/posts" {...loaderData}>
+      {loaderData.items.map((post, index) => (
+        <PostCard key={post.slug} post={post} isFirst={index === 0} />
+      ))}
+    </ListLayout>
   )
 }
