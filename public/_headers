@@ -3,3 +3,7 @@
 # 其余路径保持默认的 max-age=0, must-revalidate，改了内容能立刻生效。
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Wrangler 无法从 .data 推断类型。标明 React Router 的文本数据，供边缘协商压缩。
+/*.data
+  Content-Type: text/plain; charset=utf-8

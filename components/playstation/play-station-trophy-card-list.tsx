@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { DetailList } from '@/components/gamer-profile/detail-list'
 import { GameDetails, GameDialog } from '@/components/gamer-profile/details'
 import {
   gameCardClass,
@@ -34,6 +35,7 @@ export default function PlayStationTrophyCardList({
       <AnimatePresence>
         {active && (
           <GameDialog
+            key={active.npCommunicationId}
             layoutId={`card-${active.npCommunicationId}-${id}`}
             title={active.title}
             onDismiss={() => setActive(null)}
@@ -43,7 +45,7 @@ export default function PlayStationTrophyCardList({
         )}
       </AnimatePresence>
       <div data-game-list="playstation" className={gameGridClass}>
-        {games.map((game) => (
+        {games.map((game, index) => (
           <motion.button
             type="button"
             aria-haspopup="dialog"
@@ -68,18 +70,7 @@ export default function PlayStationTrophyCardList({
                 'overflow-hidden rounded-md',
               )}
             >
-              {game.platform !== 'PS5' && (
-                <img
-                  src={game.iconUrl}
-                  alt=""
-                  className="absolute inset-0 size-full object-cover blur-sm"
-                />
-              )}
-              <img
-                src={game.iconUrl}
-                alt=""
-                className="absolute inset-0 size-full object-contain"
-              />
+              <GameCover game={game} loading={index < 3 ? 'eager' : 'lazy'} />
               <PlatformIcon
                 platform={game.platform}
                 className={cn(
@@ -122,6 +113,48 @@ export default function PlayStationTrophyCardList({
   )
 }
 
+// 卡片最大 88px。只向支持缩放的图片服务请求两倍尺寸的封面。
+function thumbnailUrl(iconUrl: string) {
+  if (!iconUrl.startsWith('https://image.api.playstation.com/')) return iconUrl
+  const url = new URL(iconUrl)
+  url.searchParams.set('w', '176')
+  url.searchParams.set('h', '176')
+  return url.href
+}
+
+function GameCover({
+  game,
+  loading,
+}: {
+  game: Game
+  loading: 'lazy' | 'eager'
+}) {
+  const { iconUrl, platform } = game
+  const [failed, setFailed] = useState(false)
+  const src = failed ? iconUrl : thumbnailUrl(iconUrl)
+  const image = {
+    src,
+    loading,
+    onError: src === iconUrl ? undefined : () => setFailed(true),
+  }
+  return (
+    <>
+      {platform !== 'PS5' && (
+        <img
+          {...image}
+          alt=""
+          className="absolute inset-0 size-full object-cover blur-sm"
+        />
+      )}
+      <img
+        {...image}
+        alt=""
+        className="absolute inset-0 size-full object-contain"
+      />
+    </>
+  )
+}
+
 function ListCard({ active, id }: { active: Game; id: string }) {
   return (
     <>
@@ -134,7 +167,8 @@ function ListCard({ active, id }: { active: Game; id: string }) {
           height={200}
           src={active.iconUrl}
           alt={active.title}
-          className="w-full h-72 rounded-tr-lg rounded-tl-lg object-cover"
+          style={{ backgroundImage: `url("${thumbnailUrl(active.iconUrl)}")` }}
+          className="w-full h-72 rounded-tr-lg rounded-tl-lg bg-cover bg-center object-cover"
         />
       </motion.div>
 
@@ -173,13 +207,13 @@ function ListCard({ active, id }: { active: Game; id: string }) {
           exit={{ opacity: 0 }}
           className="h-fit pb-2 flex flex-col items-start gap-4 overflow-auto"
         >
-          {active.trophyDetails?.trophies.map((trophy) => (
-            <TrophyItem key={trophy.trophyId} trophy={trophy} />
-          )) ?? (
-            <div className="text-sm text-muted-foreground py-4">
-              奖杯详情暂不可用。
-            </div>
-          )}
+          <DetailList url={active.detailsUrl} field="trophies">
+            {(trophies) =>
+              trophies.map((trophy) => (
+                <TrophyItem key={trophy.trophyId} trophy={trophy} />
+              ))
+            }
+          </DetailList>
         </motion.div>
       </GameDetails>
     </>
@@ -203,6 +237,7 @@ function TrophyItem({ trophy }: { trophy: TrophyDetail }) {
     <div className="flex w-full gap-3 sm:gap-4">
       <img
         src={trophy.trophyIconUrl}
+        loading="lazy"
         alt={trophy.trophyName}
         width={200}
         height={200}

@@ -25,7 +25,7 @@ pnpm images:sync --force # 同一 URL 换图后，重新获取所有尺寸
 ```
 
 `pnpm dev` 默认连本地游戏 API（`localhost:8787` / `localhost:8788`）。
-`pnpm dev:remote` 使用线上数据。服务端直接读取游戏档案，浏览器通过 Vite 同源代理获取在线状态。生产构建仍直连线上 Worker。
+`pnpm dev:remote` 使用线上数据。开发时服务端直接读取游戏档案，浏览器通过 Vite 同源代理获取单个游戏的详情。远程开发时在线状态也走代理。
 
 ## 结构
 
@@ -47,6 +47,7 @@ scripts/gen-static.mjs # atom.xml、sitemap.xml、404.html
 
 ## 构建期约定
 
+- **游戏档案**：每个平台在预渲染时读取一次线上档案。`lib/playstation-data.ts` 和 `lib/steam-data.ts` 只保留页面用到的字段。HTML 和 `.data` 包含账号、统计和游戏列表。单款游戏的奖杯和成就详情拆到 `build/client/api/{trophy-details,achievement-details}/`，打开弹窗时按需读取，同一页面内复用已加载的详情。在线状态仍从 Worker 轮询。
 - **新增远程图片**后，运行 `pnpm images:sync`，将 `content/image-sizes.json` 和文章一起提交。同步跳过草稿。构建时 Velite 只读清单，缺少尺寸会报错。未指定封面时使用正文第一张图片。
 - **日期**：frontmatter 里的挂钟时间按东八区渲染成 `YYYY-MM-DD`，见 `velite.config.ts`。日期在构建时格式化，客户端不再做时区换算。
 - **URL**：索引页是规范路径（`/posts`、`/thoughts`），`/posts/1`、`/thoughts/1` 由 `public/_redirects` 301 过去。

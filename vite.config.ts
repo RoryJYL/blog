@@ -17,14 +17,17 @@ const API_URLS = {
   },
 }
 
-function presenceProxy(target: string): ProxyOptions {
+function gameProxy(
+  target: string,
+  rewrite?: ProxyOptions['rewrite'],
+): ProxyOptions {
   return {
     target,
     changeOrigin: true,
-    rewrite: () => '/api/presence',
+    rewrite,
     bypass(req) {
       if (req.method !== 'GET') return false
-      // 公开状态接口不需要浏览器发给 localhost 的凭据。
+      // 公开接口不需要浏览器发给 localhost 的凭据。
       delete req.headers.cookie
       delete req.headers.authorization
     },
@@ -42,7 +45,7 @@ export default defineConfig(({ mode, command }) => {
   }
 
   const apiUrls = API_URLS[apiSource as keyof typeof API_URLS]
-  // 只有 dev:remote 的浏览器请求需要同源代理，服务端读取档案始终用绝对地址。
+  // 服务端读取档案始终用绝对地址。
   const proxyPresence = command === 'serve' && isDev && apiSource === 'remote'
   const presenceBases = proxyPresence
     ? { PSN: '/__psn', STEAM: '/__steam' }
@@ -51,14 +54,20 @@ export default defineConfig(({ mode, command }) => {
   return {
     plugins: [tailwindcss(), reactRouter(), svgr()],
     server: {
-      proxy: proxyPresence
-        ? {
-            [`^${presenceBases.PSN}/api/presence$`]: presenceProxy(apiUrls.PSN),
-            [`^${presenceBases.STEAM}/api/presence$`]: presenceProxy(
-              apiUrls.STEAM,
-            ),
-          }
-        : undefined,
+      proxy: {
+        '^/api/trophy-details/[A-Za-z0-9_-]+$': gameProxy(apiUrls.PSN),
+        '^/api/achievement-details/[0-9]+$': gameProxy(apiUrls.STEAM),
+        ...(proxyPresence && {
+          [`^${presenceBases.PSN}/api/presence$`]: gameProxy(
+            apiUrls.PSN,
+            () => '/api/presence',
+          ),
+          [`^${presenceBases.STEAM}/api/presence$`]: gameProxy(
+            apiUrls.STEAM,
+            () => '/api/presence',
+          ),
+        }),
+      },
     },
     resolve: {
       alias: {

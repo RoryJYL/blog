@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
+import { DetailList } from '@/components/gamer-profile/detail-list'
 import { GameDetails, GameDialog } from '@/components/gamer-profile/details'
 import {
   gameCardClass,
@@ -31,6 +32,7 @@ export default function SteamAchievementCardList({
       <AnimatePresence>
         {active && (
           <GameDialog
+            key={active.appId}
             layoutId={`steam-card-${active.appId}-${id}`}
             title={active.name}
             onDismiss={() => setActive(null)}
@@ -40,7 +42,7 @@ export default function SteamAchievementCardList({
         )}
       </AnimatePresence>
       <div data-game-list="steam" className={gameGridClass}>
-        {games.map((game) => (
+        {games.map((game, index) => (
           <motion.button
             type="button"
             aria-haspopup="dialog"
@@ -58,6 +60,7 @@ export default function SteamAchievementCardList({
             >
               <img
                 src={game.iconUrl}
+                loading={index < 3 ? 'eager' : 'lazy'}
                 alt=""
                 className="size-full object-cover"
               />
@@ -138,18 +141,16 @@ function ListCard({ active, id }: { active: SteamGame; id: string }) {
           exit={{ opacity: 0 }}
           className="h-fit pb-2 flex flex-col items-start gap-4 overflow-auto"
         >
-          {active.achievementDetails ? (
-            active.achievementDetails.achievements.map((achievement) => (
-              <AchievementItem
-                key={achievement.name}
-                achievement={achievement}
-              />
-            ))
-          ) : (
-            <div className="text-sm text-muted-foreground py-4">
-              成就详情正在缓存中，稍后刷新页面查看。
-            </div>
-          )}
+          <DetailList url={active.detailsUrl} field="achievements">
+            {(achievements) =>
+              achievements.map((achievement) => (
+                <AchievementItem
+                  key={achievement.name}
+                  achievement={achievement}
+                />
+              ))
+            }
+          </DetailList>
         </motion.div>
       </GameDetails>
     </>
@@ -178,6 +179,7 @@ function AchievementItem({
       {achievement.iconUrl ? (
         <img
           src={achievement.iconUrl}
+          loading="lazy"
           alt={achievement.displayName}
           width={200}
           height={200}

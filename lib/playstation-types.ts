@@ -10,27 +10,21 @@ export type Platform = 'PS5' | 'PS4' | 'PS3' | string
 export interface Game {
   title: string
   iconUrl: string
-  earnedDate: string
   completedAt?: string | null
   earnedTrophies: TrophyCount
   platform: Platform
-  progress: number
   npCommunicationId: string
-  trophyDetails?: {
-    trophies: TrophyDetail[]
-    updatedAt: string
-  }
+  detailsUrl: string | null
 }
 
-export interface ProfileSummary {
+export interface ProfileSummary<T = Game> {
   onlineId: string
   avatarUrl: string
-  totalTrophies: number
   bronzeTrophies: number
   silverTrophies: number
   goldTrophies: number
   platinumTrophies: number
-  platinumGames: Game[]
+  platinumGames: T[]
 }
 
 export type TrophyType = 'platinum' | 'gold' | 'silver' | 'bronze'
@@ -55,9 +49,6 @@ export interface TrophyDetail {
   trophyName: string
   trophyDetail: string
   trophyIconUrl: string
-  trophyGroupId: string
   earned?: boolean
   earnedDateTime?: string
-  trophyRare: number
-  trophyEarnedRate: string
 }

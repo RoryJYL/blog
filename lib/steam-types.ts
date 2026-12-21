@@ -3,7 +3,6 @@ export interface SteamAchievementDetail {
   displayName: string
   description: string
   iconUrl: string
-  iconGrayUrl: string
   hidden: boolean
   achieved: boolean
   unlockTime: string
@@ -15,23 +14,18 @@ export interface SteamGame {
   name: string
   iconUrl: string
   playtimeMinutes: number
-  lastPlayed: string
   completedAt?: string | null
   earnedAchievements: number
   totalAchievements: number
-  achievementDetails?: {
-    achievements: SteamAchievementDetail[]
-    updatedAt: string
-  }
+  detailsUrl: string | null
 }
 
-export interface SteamProfileSummary {
-  steamId: string
+export interface SteamProfileSummary<T = SteamGame> {
   personaName: string
   avatarUrl: string
   profileUrl: string
   totalAchievements: number
-  perfectGames: SteamGame[]
+  perfectGames: T[]
 }
 
 export interface SteamPlayingGame {
