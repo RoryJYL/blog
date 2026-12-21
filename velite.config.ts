@@ -19,13 +19,20 @@ import { imageSize, remoteImageUrl, visitImages } from './lib/content-images'
 const stripDir = (dir: string) => (path: string) =>
   path.replace(new RegExp(`^${dir}/`), '')
 
-/**
- * 构建时把日期渲染成 YYYY-MM-DD。
- *
- * 不在组件里调 dayjs：那样子产物里是构建机的时区、浏览器里是访客的时区，
- * 跨时区访客一 hydration 就会发现文本对不上。frontmatter 写的是作者的挂钟时间，
- * 固定按东八区取日历日，构建环境在哪个时区都不影响输出。
- */
+// s.isodate() 会按构建机时区解释无时区的时间。先补齐东八区偏移，
+// 让页面日期、排序和 Atom 订阅源使用同一个发布时间。
+const contentDate = s
+  .string()
+  .trim()
+  .transform((value) => {
+    if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(value)) return value
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T00:00:00+08:00`
+    // 兼容原文里的单数字小时，如 2026-12-03 0:10。
+    const iso = value.replace(' ', 'T').replace(/T(\d):/, 'T0$1:')
+    return `${iso}+08:00`
+  })
+  .pipe(s.isodate())
+
 const DATE_FORMAT = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Shanghai',
   year: 'numeric',
@@ -91,7 +98,7 @@ export default defineConfig({
       schema: s
         .object({
           title: s.string(),
-          date: s.isodate(),
+          date: contentDate,
           category: s.string(),
           tags: s.array(s.string()).default([]),
           headerImage: s.string().optional(),
@@ -130,7 +137,7 @@ export default defineConfig({
       schema: s
         .object({
           title: s.string(),
-          date: s.isodate(),
+          date: contentDate,
           draft: s.boolean().default(false),
           slug: s.path().transform(stripDir('thoughts')),
           code: s.mdx({ rehypePlugins: [rehypeImages] }),
