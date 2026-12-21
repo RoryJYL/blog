@@ -20,6 +20,8 @@ pnpm build     # velite → react-router build → 生成 atom/sitemap/404
 pnpm preview   # 用 wrangler 在本地跑真实产物（http://localhost:8787）
 pnpm run deploy  # wrangler deploy（pnpm deploy 是 pnpm 内建命令，必须带 run）
 pnpm typecheck # react-router typegen + tsc --noEmit
+pnpm images:sync         # 补齐新图片的宽高，清理已删除的引用
+pnpm images:sync --force # 同一 URL 换图后，重新获取所有尺寸
 ```
 
 `pnpm dev` 默认连本地游戏 API（`localhost:8787` / `localhost:8788`）。
@@ -37,12 +39,14 @@ lib/
 ├─ content.ts          # 内容查询（按日期排序、分页、相邻导航）
 ├─ routes-manifest.ts  # prerender 路径清单
 ├─ mdx.tsx             # MDX function-body → React 组件
-└─ content-helpers.ts  # TOC / 摘要 / 阅读时长 / 封面图
+├─ content-helpers.ts  # TOC / 摘要 / 阅读时长
+└─ content-images.ts   # 提取 Markdown 图片、校验尺寸
 scripts/gen-static.mjs # atom.xml、sitemap.xml、404.html
 ```
 
 ## 构建期约定
 
+- **新增远程图片**后，运行 `pnpm images:sync`，将 `content/image-sizes.json` 和文章一起提交。同步跳过草稿。构建时 Velite 只读清单，缺少尺寸会报错。未指定封面时使用正文第一张图片。
 - **日期**：frontmatter 里的挂钟时间按东八区渲染成 `YYYY-MM-DD`，见 `velite.config.ts`。日期在构建时格式化，客户端不再做时区换算。
 - **URL**：索引页是规范路径（`/posts`、`/thoughts`），`/posts/1`、`/thoughts/1` 由 `public/_redirects` 301 过去。
 - **404**：`not_found_handling = "404-page"` 由边缘返回真 404 状态码，页面本体来自 prerender 出的 `404.html`。

@@ -1,14 +1,16 @@
 import rehypeShiki from '@shikijs/rehype'
+import type { Root as HtmlRoot } from 'hast'
 import type { Root } from 'mdast'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
 import rehypeSlug from 'rehype-slug'
 import { context, defineConfig, s } from 'velite'
+import sizes from './content/image-sizes.json'
 import {
   buildExcerpt,
   calculateReadingTime,
   extractToc,
-  firstImage,
 } from './lib/content-helpers'
+import { imageSize, remoteImageUrl, visitImages } from './lib/content-images'
 
 /**
  * velite 的 `s.path()` 返回相对 `root` 的完整路径（`posts/foo`），
@@ -31,6 +33,30 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 })
 const displayDate = (iso: string) => DATE_FORMAT.format(new Date(iso))
+
+function requireSize(src: string) {
+  const url = remoteImageUrl(src)
+  if (!url) return
+  const size = imageSize(sizes, url)
+  if (!size) {
+    throw new Error(
+      `${context().file.path} 缺少图片尺寸 ${src}，请运行 pnpm images:sync`,
+    )
+  }
+  return size
+}
+
+// 正文与摘要并行编译，只有完整正文能决定默认封面。
+function rehypeImages({ intro = false } = {}) {
+  return (tree: HtmlRoot) => {
+    const { file } = context()
+    if ((file.records as { draft?: boolean }).draft) return
+    visitImages(tree, (src, node) => {
+      if (!intro) file.data.firstImage ??= src
+      Object.assign(node.properties, requireSize(src))
+    })
+  }
+}
 
 // 列表保留首段内的链接和行内代码，订阅源继续使用原来的纯文本摘要。
 function firstParagraph() {
@@ -71,19 +97,28 @@ export default defineConfig({
           headerImage: s.string().optional(),
           draft: s.boolean().default(false),
           slug: s.path().transform(stripDir('posts')),
-          code: s.mdx(),
-          intro: s.mdx({ remarkPlugins: [firstParagraph] }),
+          code: s.mdx({ rehypePlugins: [rehypeImages] }),
+          intro: s.mdx({
+            remarkPlugins: [firstParagraph],
+            rehypePlugins: [[rehypeImages, { intro: true }]],
+          }),
         })
         .transform((post) => {
           const { file } = context()
           const raw = file.content ?? ''
+          const headerImage =
+            post.headerImage ??
+            (file.data.firstImage as string | undefined) ??
+            null
 
           return {
             ...post,
             url: `/post/${post.slug}`,
             displayDate: displayDate(post.date),
             excerpt: buildExcerpt(raw),
-            headerImage: post.headerImage ?? firstImage(raw),
+            headerImage,
+            headerImageSize:
+              headerImage && !post.draft ? requireSize(headerImage) : undefined,
             readingTime: calculateReadingTime(raw),
             toc: extractToc(raw),
           }
@@ -98,7 +133,7 @@ export default defineConfig({
           date: s.isodate(),
           draft: s.boolean().default(false),
           slug: s.path().transform(stripDir('thoughts')),
-          code: s.mdx(),
+          code: s.mdx({ rehypePlugins: [rehypeImages] }),
         })
         .transform((post) => {
           const { file } = context()

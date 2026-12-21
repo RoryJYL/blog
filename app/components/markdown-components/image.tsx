@@ -1,8 +1,9 @@
+import type { ComponentProps } from 'react'
 import Zoom from 'react-medium-image-zoom'
 import 'react-medium-image-zoom/dist/styles.css'
 import { cn } from '@/lib/tailwind-utils'
 
-export function ImageZoom({ src, alt }: { src?: string; alt?: string }) {
+export function ImageZoom({ alt, className, ...props }: ComponentProps<'img'>) {
   return (
     <Zoom
       classDialog={cn(
@@ -10,7 +11,12 @@ export function ImageZoom({ src, alt }: { src?: string; alt?: string }) {
         '[&_[data-rmiz-btn-unzoom]]:hidden!',
       )}
     >
-      <img src={src} alt={alt} loading="lazy" />
+      <img
+        {...props}
+        className={cn('min-h-0', className)}
+        alt={alt}
+        loading="lazy"
+      />
     </Zoom>
   )
 }
