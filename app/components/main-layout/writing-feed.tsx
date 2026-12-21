@@ -12,10 +12,10 @@ export function WritingFeed({
     <div
       className={cn(
         '[&>article]:scroll-mt-[calc(var(--header-height)+var(--content-top))]',
-        '[&>article+article]:mt-7.75',
-        '[&>article+article]:border-t',
-        '[&>article+article]:pt-7.75',
-        'mobile:[&>article+article]:mt-6 mobile:[&>article+article]:pt-6',
+        // 分隔线放在前一篇底部，让每篇的锚点和标题顶部重合。
+        '[&>article:not(:last-child)]:mb-7.75 [&>article:not(:last-child)]:border-b',
+        '[&>article:not(:last-child)]:pb-7.75',
+        'mobile:[&>article:not(:last-child)]:mb-6 mobile:[&>article:not(:last-child)]:pb-6',
       )}
     >
       <h1 className="sr-only">{title}</h1>
