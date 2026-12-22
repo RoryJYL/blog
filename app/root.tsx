@@ -16,9 +16,18 @@ import { ThemeProvider, themeInitScript } from '@/components/theme-provider'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { pageMeta } from '@/lib/meta'
 import './globals.css'
+import './christmas.css'
 import { cn } from '@/lib/tailwind-utils'
 
 export const meta = () => pageMeta("Rory's blog")
+
+// 静态页面按访客打开时的本地日期显示装饰，避免依赖构建日期。
+const christmasInitScript = `{
+  const today = new Date()
+  if (today.getMonth() === 11 && today.getDate() >= 20 && today.getDate() <= 26) {
+    document.documentElement.dataset.christmas = ''
+  }
+}`
 
 export function Layout({ children }: { children: ReactNode }) {
   const isNotFound = useMatches().at(-1)?.id === 'routes/not-found'
@@ -29,6 +38,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: christmasInitScript }} />
         <Meta />
         <Links />
       </head>

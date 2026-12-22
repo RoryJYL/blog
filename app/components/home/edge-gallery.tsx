@@ -6,6 +6,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 import { ChevronLeft, ChevronRight, Download, X } from 'lucide-react'
+import EdgeSnow from '@/app/assets/icons/edge-snow.svg?react'
 import { Spinner } from '@/components/ui/spinner'
 import { preloadImage } from '@/lib/preload-image'
 import { cn } from '@/lib/tailwind-utils'
@@ -145,11 +146,10 @@ export function EdgeGallery() {
         ref={trigger}
         type="button"
         className={cn(
-          'group grid grid-rows-1',
+          'group relative grid grid-rows-1',
           'h-[clamp(240px,23.5vw,326px)] w-full min-w-0',
           'transform-[translate(-4%,2%)]',
           'cursor-zoom-in bg-background select-none',
-          '*:opacity-98 *:[clip-path:inset(3px)]',
           'mobile:h-[clamp(158px,49vw,240px)] mobile:transform-none',
         )}
         aria-label="放大查看 DualSense Edge 设计图"
@@ -160,7 +160,7 @@ export function EdgeGallery() {
           loadOriginal()
         }}
       >
-        <span className={drawingClass}>
+        <span className={cn(drawingClass, 'opacity-98 [clip-path:inset(3px)]')}>
           <img
             className={imageClass}
             suppressHydrationWarning
@@ -178,6 +178,7 @@ export function EdgeGallery() {
         {index === null && (
           <script dangerouslySetInnerHTML={{ __html: initDrawing }} />
         )}
+        <EdgeSnow className="edge-snow" aria-hidden="true" />
       </button>
       <dialog
         ref={dialog}

@@ -16,7 +16,7 @@ export function Header({ isNotFound }: { isNotFound: boolean }) {
     >
       <Link
         className={cn(
-          'justify-self-start',
+          'site-name relative justify-self-start',
           'text-[20px] font-semibold tracking-[-0.028em] whitespace-nowrap',
         )}
         to="/"

@@ -1,0 +1,89 @@
+[data-christmas] .site-name::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: -12px;
+  top: calc(50% - 23.5px);
+  width: 28px;
+  height: 25px;
+  background: url("./assets/icons/santa-hat.svg") center / contain no-repeat;
+}
+
+.edge-snow {
+  display: none;
+}
+
+[data-christmas] .edge-snow {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  color: light-dark(#5485c3, #a7cefc);
+}
+
+.edge-snow .glints {
+  color: light-dark(#c47e1b, #ffcf80);
+}
+
+/* 跟随首屏脚本恢复的视角，按图纸轮廓留出空白。 */
+.edge-snow .front,
+.edge-snow .top {
+  display: none;
+}
+
+button:has([src$="/Fig-2.webp"], [src$="/Fig-6.webp"]) .edge-snow {
+  scale: -1 1;
+}
+
+button:has([src$="/Fig-3.webp"], [src$="/Fig-4.webp"]) .edge-snow {
+  .angled {
+    display: none;
+  }
+  .front {
+    display: block;
+  }
+}
+
+button:has([src$="/Fig-5.webp"], [src$="/Fig-6.webp"]) .edge-snow {
+  .above {
+    transform: translate(-148px, 36px);
+  }
+  .below {
+    transform: translate(165px, -7px);
+  }
+}
+
+button:has([src$="/Fig-7.webp"], [src$="/Fig-8.webp"]) .edge-snow {
+  .angled {
+    display: none;
+  }
+  .top {
+    display: block;
+  }
+}
+
+button:has([src$="/Fig-8.webp"]) .edge-snow {
+  scale: 1 -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:is(:hover, :focus-visible) .edge-snow .glints use {
+    animation: glimmer 720ms ease-in-out;
+  }
+
+  button:is(:hover, :focus-visible) .edge-snow .glints g:nth-child(2n) use {
+    animation-delay: 140ms;
+  }
+
+  @keyframes glimmer {
+    40% {
+      scale: 1.35;
+      filter: drop-shadow(0 0 3px currentColor);
+    }
+  }
+}

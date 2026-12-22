@@ -14,7 +14,8 @@ export function Footer() {
       )}
     >
       <span>
-        © 2021–{new Date().getFullYear()} <Link to="/">Rory</Link>
+        © 2021–<span data-year="">{new Date().getFullYear()}</span>{' '}
+        <Link to="/">Rory</Link>
       </span>
       <a
         className="flex min-h-11 items-center gap-[0.52em]"

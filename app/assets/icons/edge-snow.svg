@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 300" fill="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="ice-crystal" fill="none" stroke="currentColor" stroke-width="1.55">
+      <path id="ice-branch" d="M0-17v12M0 17V5M-4-14l4 4 4-4M-4 14l4-4 4 4"/>
+      <use href="#ice-branch" transform="rotate(60)"/>
+      <use href="#ice-branch" transform="rotate(120)"/>
+      <path d="m0-5 4.33 2.5v5L0 5l-4.33-2.5v-5Z"/>
+    </g>
+    <path id="star-glint" d="M0-13C1.7-3 2-2 10 0 2 1.8 1.5 3 0 13-1.5 3-2 1.8-10 0-2-2-1.7-3 0-13Z"/>
+  </defs>
+  <g class="angled">
+    <use href="#ice-crystal" transform="translate(415 45) rotate(14)"/>
+    <use href="#ice-crystal" transform="translate(59 149) rotate(-11) scale(.8)"/>
+    <g fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M43 99l-6 10h12Z" transform="rotate(-16 43 104)"/>
+      <circle cx="476" cy="92" r="5"/>
+    </g>
+    <g opacity=".72">
+      <circle cx="106" cy="29" r="2"/>
+      <circle cx="84" cy="89" r="1.5"/>
+      <circle cx="64" cy="210" r="1.8"/>
+      <circle cx="143" cy="230" r="1.5"/>
+      <circle cx="375" cy="32" r="1.8"/>
+      <circle cx="447" cy="61" r="1.5"/>
+      <circle cx="420" cy="119" r="2"/>
+      <circle cx="493" cy="176" r="1.5"/>
+      <circle cx="468" cy="224" r="2"/>
+    </g>
+    <g class="glints">
+      <g transform="translate(71 58) scale(.88)"><use href="#star-glint"/></g>
+      <g transform="translate(106 230)"><use href="#star-glint"/></g>
+      <g transform="translate(467 148) scale(.86)"><use href="#star-glint"/></g>
+      <g transform="translate(484 134) scale(.36)"><use href="#star-glint"/></g>
+    </g>
+    <g class="above">
+      <path fill="none" stroke="currentColor" stroke-width="1.5" d="M322 35l9 9m0-9-9 9" transform="rotate(-16 326 39)"/>
+      <g class="glints" transform="translate(280 19) scale(.56)"><use href="#star-glint"/></g>
+    </g>
+    <g class="below">
+      <use href="#ice-crystal" transform="translate(218 256) rotate(20) scale(.68)"/>
+      <path fill="none" stroke="currentColor" stroke-width="1.5" d="M157 251h9v9h-9Z" transform="rotate(18 161 255)"/>
+      <circle cx="258" cy="279" r="1.8"/>
+      <g class="glints" transform="translate(295 256) scale(.56)"><use href="#star-glint"/></g>
+    </g>
+  </g>
+  <g class="front">
+    <use href="#ice-crystal" transform="translate(469 42) rotate(15) scale(.92)"/>
+    <use href="#ice-crystal" transform="translate(39 118) rotate(-8) scale(.69)"/>
+    <use href="#ice-crystal" transform="translate(226 250) rotate(19) scale(.8)"/>
+    <circle cx="44" cy="77" r="2"/>
+    <circle cx="86" cy="16" r="1.6"/>
+    <circle cx="274" cy="266" r="2"/>
+    <circle cx="356" cy="239" r="1.6"/>
+    <circle cx="508" cy="71" r="2"/>
+    <circle cx="514" cy="170" r="1.6"/>
+    <g class="glints">
+      <g transform="translate(59 39)"><use href="#star-glint"/></g>
+      <g transform="translate(504 121) scale(.78)"><use href="#star-glint"/></g>
+      <g transform="translate(174 239) scale(.62)"><use href="#star-glint"/></g>
+      <g transform="translate(318 251) scale(.92)"><use href="#star-glint"/></g>
+    </g>
+  </g>
+  <g class="top">
+    <use href="#ice-crystal" transform="translate(244 47) rotate(-11) scale(.84)"/>
+    <use href="#ice-crystal" transform="translate(450 282) rotate(20) scale(.8)"/>
+    <circle cx="204" cy="25" r="2"/>
+    <circle cx="279" cy="57" r="1.7"/>
+    <circle cx="338" cy="25" r="1.6"/>
+    <circle cx="68" cy="280" r="2"/>
+    <circle cx="480" cy="267" r="1.7"/>
+    <g class="glints">
+      <g transform="translate(303 29) scale(.86)"><use href="#star-glint"/></g>
+      <g transform="translate(95 282) scale(.88)"><use href="#star-glint"/></g>
+      <g transform="translate(111 270) scale(.36)"><use href="#star-glint"/></g>
+    </g>
+  </g>
+</svg>
