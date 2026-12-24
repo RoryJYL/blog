@@ -1,5 +1,11 @@
 import { type ReactNode, useRef } from 'react'
-import { type MotionStyle, motion, useScroll, useTransform } from 'motion/react'
+import {
+  type MotionStyle,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react'
 import { CloseCircleIcon } from '@/components/icons'
 import { cn } from '@/lib/tailwind-utils'
 import './scrollbar.css'
@@ -24,6 +30,8 @@ export function GameDialog({
   onDismiss,
   children,
 }: GameDialogProps) {
+  const reduceMotion = useReducedMotion()
+
   return (
     <dialog
       ref={showDialog}
@@ -47,18 +55,21 @@ export function GameDialog({
         exit={{ opacity: 0 }}
         className="pointer-events-none absolute inset-0 bg-black/50"
       />
+      {/* 让 showModal 先聚焦面板，关闭按钮仍是第一个 Tab 停靠点。 */}
       <motion.div
         layoutId={layoutId}
+        tabIndex={-1}
         className={cn(
           'relative flex h-[85%] max-h-[972px] w-[95%] max-w-125 flex-col md:h-[90%]',
-          'overflow-hidden rounded-xl bg-secondary',
+          'overflow-hidden rounded-xl bg-secondary outline-none',
         )}
       >
+        {/* 按钮跟随面板缩放。单独做 layout 会让它越过右边界，WebKit 聚焦时会横滚整个面板。 */}
         <motion.button
           type="button"
-          layout
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
+          transition={{ delay: reduceMotion ? 0 : 0.2, duration: 0.15 }}
           exit={{ opacity: 0, transition: { duration: 0.05 } }}
           aria-label="关闭游戏详情"
           className="absolute top-2 right-2 z-100 size-7 rounded-full"
