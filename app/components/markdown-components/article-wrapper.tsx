@@ -23,7 +23,7 @@ export function ArticleWrapper({ children }: React.PropsWithChildren) {
         'prose-p:first:mt-0 prose-p:last:mb-0',
         'prose-img:mx-auto prose-img:rounded-[8px]',
         'prose-a:underline-offset-4 prose-a:transition-opacity',
-        'hover:prose-a:opacity-75 dark:hover:prose-a:opacity-85',
+        'prose-a:hover:opacity-75 dark:prose-a:hover:opacity-85',
       )}
     >
       {children}
