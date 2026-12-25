@@ -198,7 +198,8 @@ export function EdgeGallery() {
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
       >
-        <div className="p-[clamp(14px,2.5vw,32px)]">
+        {/* 让 showModal 先聚焦面板，按 Tab 再到关闭按钮。 */}
+        <div tabIndex={-1} className="p-[clamp(14px,2.5vw,32px)] outline-none">
           <div className="flex items-center">
             <h2
               id="edge-title"
