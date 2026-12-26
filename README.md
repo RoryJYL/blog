@@ -27,6 +27,32 @@ pnpm images:sync --force # 同一 URL 换图后，重新获取所有尺寸
 `pnpm dev` 默认连本地游戏 API（`localhost:8787` / `localhost:8788`）。
 `pnpm dev:remote` 使用线上数据。开发时服务端直接读取游戏档案，浏览器通过 Vite 同源代理获取单个游戏的详情。远程开发时在线状态也走代理。
 
+## 本地评论联调
+
+按 [评论服务说明](../blog-comments-api/README.md) 准备本地 D1 和测试密钥。从游客版升级也要在后端补齐 `EMAIL_CODE_SECRET` 并运行 `pnpm db:migrate`。两个项目都使用 Node.js 24，分别在两个终端启动。
+
+```sh
+# 在 blog 目录启动博客
+pnpm dev
+
+# 在另一个终端从 blog 目录启动评论服务
+pnpm --dir ../blog-comments-api dev --mode blog
+```
+
+从 [絮语列表](http://localhost:5173/thoughts) 点击「回应」，或打开 [文章评论](http://localhost:5173/post/iOS-simulator-sync-pasteboard#comments)。请使用 `localhost:5173`，Worker 会校验来源并从博客读取 [已发布路径清单](http://localhost:5173/comment-paths.json)。管理后台在 [127.0.0.1:8789/ui/](http://127.0.0.1:8789/ui/)。
+
+公开阅读无需登录。点「写回应」或「回复」后可先写正文，再用 `reader@example.test` 登录，从 [Local Explorer](http://127.0.0.1:8789/cdn-cgi/local/explorer) 的模拟发件箱读取本次验证码。确认公开昵称后手动发布。GitHub 登录需要在后端单独配置 OAuth App，联调回调地址为 `http://localhost:5173/api/comments/auth/github/callback`。接口、草稿恢复和本地验收见 [COMMENTS.md](./COMMENTS.md)。
+
+开发环境通过 [.env.development](./.env.development) 开启评论并使用 Turnstile 公开测试密钥。单独开发博客时可用 `VITE_COMMENTS_ENABLED=false pnpm dev` 隐藏入口。普通构建默认关闭界面，仍生成清单。启用界面需在构建时提供 `VITE_COMMENTS_ENABLED=true` 和对应环境的 `VITE_TURNSTILE_SITE_KEY`。私钥只配置在评论 Worker。
+
+评论默认归属当前 URL。改文件名时，用 frontmatter 的 `commentPath` 保留旧键，并在 [重定向表](./public/_redirects) 添加旧 URL 到新 URL 的跳转。草稿不进入清单，非法或重复的键会中止构建。
+
+### 本地测试真实邮件
+
+按[后端说明](../blog-comments-api/README.md#本地真实发信-mailtest)准备本地 D1 和 `../blog-comments-api/.dev.vars.mailtest`。首次使用时将 [.env.mailtest.example](./.env.mailtest.example) 复制到 `.env.mailtest.local`，填写允许 `localhost` 的 Turnstile 公开站点密钥。两个本地文件均由 Git 忽略。
+
+先停掉占用 5173 和 8789 端口的开发服务，再在博客目录执行 `pnpm dev:mailtest`。该命令同时启动博客和评论 Worker。在 [文章评论](http://localhost:5173/post/iOS-simulator-sync-pasteboard#comments) 选择邮箱登录，使用自己的真实邮箱。每次获取或重发都会通过 Resend 投递，消耗邮件额度。按 Ctrl+C 停止两个服务，常规开发仍使用上面的模拟发件箱。
+
 ## 结构
 
 ```
@@ -42,7 +68,7 @@ lib/
 ├─ mdx.tsx             # MDX function-body → React 组件
 ├─ content-helpers.ts  # TOC / 摘要 / 阅读时长
 └─ content-images.ts   # 提取 Markdown 图片、校验尺寸
-scripts/gen-static.mjs # atom.xml、sitemap.xml、404.html
+scripts/gen-static.mjs # atom.xml、sitemap.xml、404.html、comment-paths.json
 ```
 
 ## 构建期约定

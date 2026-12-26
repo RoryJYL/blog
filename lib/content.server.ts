@@ -93,12 +93,13 @@ function navigation<T>(links: T[], index: number) {
 
 function detail({
   slug,
+  commentPath,
   title,
   displayDate,
   readingTime,
   code,
 }: Post | Thought) {
-  return { slug, title, displayDate, readingTime, code }
+  return { slug, commentPath, title, displayDate, readingTime, code }
 }
 
 export function getPost(slug: string) {

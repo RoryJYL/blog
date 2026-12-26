@@ -1,7 +1,8 @@
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { reactRouter } from '@react-router/dev/vite'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig, type ProxyOptions } from 'vite'
+import { type Connect, defineConfig, type ProxyOptions } from 'vite'
 import svgr from 'vite-plugin-svgr'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
@@ -34,8 +35,20 @@ function gameProxy(
   }
 }
 
+// Velite 在独立进程里监听内容变化，每次请求都读取最新清单。
+const commentPaths: Connect.NextHandleFunction = async (_req, res, next) => {
+  try {
+    const paths = await readFile('.velite/comment-paths.json')
+    res.setHeader('Content-Type', 'application/json')
+    res.setHeader('Cache-Control', 'no-store')
+    res.end(paths)
+  } catch (error) {
+    next(error)
+  }
+}
+
 export default defineConfig(({ mode, command }) => {
-  const isDev = mode === 'development'
+  const isDev = mode === 'development' || mode === 'mailtest'
   const apiSource = isDev ? (process.env.GAMER_API_SOURCE ?? 'local') : 'remote'
 
   if (!(apiSource in API_URLS)) {
@@ -52,9 +65,23 @@ export default defineConfig(({ mode, command }) => {
     : apiUrls
 
   return {
-    plugins: [tailwindcss(), reactRouter(), svgr()],
+    plugins: [
+      tailwindcss(),
+      {
+        name: 'comment-paths',
+        configureServer(server) {
+          server.middlewares.use('/comment-paths.json', commentPaths)
+        },
+      },
+      reactRouter(),
+      svgr(),
+    ],
     server: {
       proxy: {
+        '^/api/comments(?:/|[?]|$)': {
+          target: 'http://127.0.0.1:8789',
+          changeOrigin: false,
+        },
         '^/api/trophy-details/[A-Za-z0-9_-]+$': gameProxy(apiUrls.PSN),
         '^/api/achievement-details/[0-9]+$': gameProxy(apiUrls.STEAM),
         ...(proxyPresence && {

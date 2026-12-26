@@ -1,4 +1,4 @@
-// 生成 atom.xml / sitemap.xml / 404.html，并把不该上线的构建残留清掉。
+// 生成订阅源、站点地图、评论路径清单与 404，并清理构建残留。
 // 跑在 `react-router build` 之后，直接读写 build/client。
 import { copyFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -130,6 +130,10 @@ async function main() {
 
   await writeFile(join(OUT_DIR, 'atom.xml'), buildAtom())
   await writeFile(join(OUT_DIR, 'sitemap.xml'), buildSitemap(routes))
+  await copyFile(
+    '.velite/comment-paths.json',
+    join(OUT_DIR, 'comment-paths.json'),
+  )
 
   // Workers 的 not_found_handling = "404-page" 认根目录下的 404.html
   await copyFile(join(OUT_DIR, '404/index.html'), join(OUT_DIR, '404.html'))
@@ -138,7 +142,7 @@ async function main() {
   await rm(join(OUT_DIR, '__spa-fallback.html'), { force: true })
 
   console.log(
-    `gen-static: atom.xml (${routes.length} pages in sitemap), 404.html, sitemap.xml`,
+    `gen-static: atom.xml (${routes.length} pages in sitemap), 404.html, sitemap.xml, comment-paths.json`,
   )
 }
 

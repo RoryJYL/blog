@@ -1,5 +1,6 @@
 import { AdjacentNav } from '@/app/components/adjacent-nav'
 import { BadgeList } from '@/app/components/badge-list'
+import { Comments } from '@/app/components/comments'
 import GoTop from '@/app/components/go-top'
 import MainLayout from '@/app/components/main-layout'
 import { ArticleHeading } from '@/app/components/main-layout/article-heading'
@@ -61,6 +62,13 @@ export default function Post({ loaderData }: Route.ComponentProps) {
               <BadgeList badges={badges} />
             </article>
             <AdjacentNav previous={previous} next={next} />
+            {import.meta.env.VITE_COMMENTS_ENABLED === 'true' && (
+              <Comments
+                key={post.commentPath}
+                path={post.commentPath}
+                title="评论"
+              />
+            )}
           </>
         }
       />

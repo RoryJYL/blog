@@ -1,3 +1,4 @@
+import { writeFile } from 'node:fs/promises'
 import rehypeShiki from '@shikijs/rehype'
 import type { Root as HtmlRoot } from 'hast'
 import type { Root } from 'mdast'
@@ -91,6 +92,22 @@ export default defineConfig({
     data.posts = data.posts.filter((post) => !post.draft)
     data.thoughts = data.thoughts.filter((thought) => !thought.draft)
   },
+  async complete({ posts, thoughts }) {
+    const paths = new Set<string>()
+    for (const { url, commentPath } of [...posts, ...thoughts]) {
+      if (!/^\/(post|thought)\/[a-zA-Z0-9_-]+$/.test(commentPath)) {
+        throw new Error(`${url} 的评论路径无效：${commentPath}`)
+      }
+      if (paths.has(commentPath)) {
+        throw new Error(`评论路径重复：${commentPath}`)
+      }
+      paths.add(commentPath)
+    }
+    await writeFile(
+      '.velite/comment-paths.json',
+      JSON.stringify([...paths].sort()),
+    )
+  },
   collections: {
     posts: {
       name: 'Post',
@@ -100,6 +117,7 @@ export default defineConfig({
           title: s.string(),
           date: contentDate,
           category: s.string(),
+          commentPath: s.string().optional(),
           tags: s.array(s.string()).default([]),
           headerImage: s.string().optional(),
           draft: s.boolean().default(false),
@@ -112,6 +130,7 @@ export default defineConfig({
         })
         .transform((post) => {
           const { file } = context()
+          const url = `/post/${post.slug}`
           const raw = file.content ?? ''
           const headerImage =
             post.headerImage ??
@@ -120,7 +139,8 @@ export default defineConfig({
 
           return {
             ...post,
-            url: `/post/${post.slug}`,
+            url,
+            commentPath: post.commentPath ?? url,
             displayDate: displayDate(post.date),
             excerpt: buildExcerpt(raw),
             headerImage,
@@ -140,15 +160,18 @@ export default defineConfig({
           date: contentDate,
           draft: s.boolean().default(false),
           slug: s.path().transform(stripDir('thoughts')),
+          commentPath: s.string().optional(),
           code: s.mdx({ rehypePlugins: [rehypeImages] }),
         })
         .transform((post) => {
           const { file } = context()
+          const url = `/thought/${post.slug}`
           const raw = file.content ?? ''
 
           return {
             ...post,
-            url: `/thought/${post.slug}`,
+            url,
+            commentPath: post.commentPath ?? url,
             displayDate: displayDate(post.date),
             excerpt: buildExcerpt(raw),
             readingTime: calculateReadingTime(raw),
