@@ -1,12 +1,12 @@
 # 文章评论与絮语回应
 
-交接记录 · 2026-12-25 · 登录版前后端已接通并通过本地联调，云端未部署
+交接记录 · 生产评论 Worker 已部署，博客尚未发布评论界面，评论提交关闭
 
 ## 下次会话从这里开始
 
 **上线目标是公开阅读、登录后发言。** 文章评论、絮语回应和所有回复统一支持 **GitHub OAuth 和邮箱验证码**。两条路径共用博客自己的 **Cookie + D1 Session**。暂不接 Apple，不开放游客发言，不设密码或独立注册页。读者能先写草稿，登录成功后由本人点发布。
 
-**当前只做本地验证。** [博客组件](./app/components/comments/)和[评论 Worker](../blog-comments-api/README.md)已接入登录。GitHub 第三方授权和换取身份使用模拟服务。常规开发使用本地模拟发件箱，`mailtest` 已通过真实 Turnstile 验证并由 Resend 投递验证码。真实 GitHub 应用、HTTPS Cookie、Access 和云端路由尚未验证。第 5 节记录本地验收和后续测试范围。
+**下一步先注册管理员。** 在 [Waline 后台](https://comments-admin.rorytech.com/ui/) 通过 Cloudflare Access 后点「用户注册」，首个账号会成为管理员。生产 API 已支持读取和认证，评论提交仍关闭。发布顺序见[后端部署说明](../blog-comments-api/README.md#生产部署)。
 
 - **发言流程**沿用[登录交互稿](./.scratch/comment-login/index.html)，视觉和文案以第 2 节的实际组件为准。可看[首次登录与回访](./.scratch/comment-login/flow.png)、[邮箱原地验证](./.scratch/comment-login/email-flow.png)、[桌面](./.scratch/comment-login/desktop.png)和[手机](./.scratch/comment-login/reply.png)。离线稿仅模拟交互，演示码 `246810` 仅限该稿，开发和线上服务均不得接受固定通用码。
 - **只读布局**沿用[文章评论](./.scratch/comments-design/post.png)、[絮语列表](./.scratch/comments-design/list.png)和[絮语回应](./.scratch/comments-design/thought.png)。旧稿的游客表单已废弃。设计稿均在 Git 忽略的 `.scratch/` 下，换工作目录后可按第 2 节还原。
@@ -18,11 +18,11 @@
 
 | 范围 | 状态 |
 | --- | --- |
-| [独立后端](../blog-comments-api/README.md) | 已完成 5 个本地迁移。读者认证、公开评论和管理后台通过 `pnpm check` 的类型检查、Biome、构建和 44 个测试。 |
+| [独立后端](../blog-comments-api/README.md) | 本地和生产 D1 都已执行 5 个迁移。读者认证、公开评论和管理后台通过 `pnpm check` 的类型检查、Biome、构建和 51 个测试。 |
 | 前端设计 | 在博客实际组件上检查了 320–1440 px 的 17 个宽度、明暗主题、长昵称和邮箱、登录、回复和关联。 |
 | 博客 | Vite 同源代理已覆盖评论和认证子路径。文章、絮语和回复共用一个编辑器。普通构建默认关闭评论。 |
 | 读者认证 | 登录、首次署名、回访、关联、退出、过期和 GitHub 返回草稿恢复已本地验证。发言仍须本人点击发布。 |
-| Cloudflare | 当前评论 Worker 只有本地配置。测试域名、同源 Route、真实 Access 策略、独立测试 D1 和生产部署均待完成。 |
+| Cloudflare | 生产同源 Route 和后台整站 Access 已生效。生产库未导入本地数据。预览环境默认关闭评论。 |
 
 ## 1. 请求怎么走
 
@@ -38,7 +38,7 @@
   │         ├─ 会话、署名与关联 → D1
   │         └─ 发布 → 核验 Session、路径和 Turnstile → Waline → D1
   │
-  └─ comments-admin.rorytech.com/*               独立管理域名，拟用
+  └─ comments-admin.rorytech.com/*               独立管理域名
        └─ Cloudflare Access → 同一个 blog-comments-api Worker
                                └─ Waline /ui/ 和管理 API → 同一个 D1
 ```
@@ -308,7 +308,7 @@ Worker 从当前读者资料写入 `nick`、可选的 `link` 和经授权的 `ma
 | 实例 | 访问与配置 |
 | --- | --- |
 | 博客 | 只开放第 3 节列出的同源接口。读者认证在 Worker 内完成，不对外开放 Waline 的注册、登录、OAuth、用户或管理接口。只有公开评论实例接收 `TURNSTILE_SECRET`，缺失密钥时在调用 Waline 前拒绝发布。 |
-| 管理 | 先为整个管理域名配置 [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/)，仅允许博主，再绑定域名。Worker 校验 `ctx.access.aud` 与 `ADMIN_ACCESS_AUD` 一致。确认保护生效后，通过 `/ui/` 注册首个管理员。保留 Waline 登录，支持回复、审核和删除。管理实例不传 `TURNSTILE_KEY` 或 `TURNSTILE_SECRET`。 |
+| 管理 | 整个管理域名已配置 [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/)，沿用现有 Cloudflare 账号成员规则。Worker 校验 `ctx.access.aud` 与 `ADMIN_ACCESS_AUD` 一致。确认保护生效后，通过 `/ui/` 注册首个管理员。保留 Waline 登录，支持回复、审核和删除。管理实例不传 `TURNSTILE_KEY` 或 `TURNSTILE_SECRET`。 |
 
 **署名与管理权限分离。** Waline 空库的首个注册账号会成为管理员。读者账号独立存储，不调用 Waline 注册，不将读者 ID 填入 `wl_Comment.user_id`。后台回复仍按 Waline 的 `administrator` 和有效 `user_id` 识别。若博主要在博客前台直接回复，由部署者在服务端显式绑定自己的稳定读者 ID，仅赋予 *Rory* 署名，不授予后台权限。未绑定时只有后台回复显示博主签名。昵称、邮箱和 GitHub 用户名均不能触发此标识。
 
@@ -324,7 +324,7 @@ Waline 0.3.0 配置 Turnstile 后，注册和登录也会校验令牌。管理�
 
 ### 部署与数据库
 
-同级独立项目 [blog-comments-api](../blog-comments-api/README.md) 已固定 `@waline/worker@0.3.0` 和 pnpm 锁文件。[Worker 配置](../blog-comments-api/cloudflare.config.ts) 使用 `cf` CLI，D1 绑定名为 `DB`。当前配置仅供本地使用，未绑定远端数据库或路由。
+同级独立项目 [blog-comments-api](../blog-comments-api/README.md) 已固定 `@waline/worker@0.3.0` 和 pnpm 锁文件。[Worker 配置](../blog-comments-api/cloudflare.config.ts) 使用 `cf` CLI，D1 绑定名为 `DB`。只有 `--mode live` 绑定生产库及路由。账号的 Cron 名额已满，生产环境由成功的认证请求触发过期数据清理，最多每 15 分钟一次。
 
 ```text
 blog-comments-api/
@@ -354,13 +354,13 @@ blog-comments-api/
 | 博客本地联调 | Vite 转发评论请求时保留 Host 和 Origin。后端用 `--mode blog` 将 `SITE_URL` 切换到 `http://localhost:5173`，由博客提供清单。GitHub 回调也经过同一代理。 | 使用本地 D1 和测试密钥，清单与 Velite 的已发布内容一致 |
 | 本地真实发信 | 博客目录运行 [`pnpm dev:mailtest`](./README.md#本地测试真实邮件) 启动前后端。通过 `localhost:5173` 测试登录和重发。 | 共用本地 D1，独立读取 `.env.mailtest.local` 和 `.dev.vars.mailtest`，调用真实 Turnstile 和 Resend |
 | 预览 | 默认不启用评论，需要联调时显式配置独立测试路由 | 独立测试 D1 和对应预览清单，绝不回退到生产 |
-| 生产 | 同源 Route 和受保护的管理域名 | 生产清单和独立生产 D1，优先亚太区，部署后核对实际落点 |
+| 生产 | 同源 Route 和受保护的管理域名 | 独立 D1 `blog-comments-prod` 已确认位于亚太区，生产清单待博客发布 |
 
-生产配置中 `SITE_URL` 指向博客，`SERVER_URL` 指向管理服务。各环境独立配置 GitHub OAuth App、回调地址和密钥。生产回调拟为 `https://blog.rorytech.com/api/comments/auth/github/callback`。GitHub 客户端密钥、`EMAIL_CODE_SECRET`、`TURNSTILE_SECRET` 和管理端专用的 `JWT_TOKEN` 放入 Worker Secrets，禁止写入博客构建产物。真实 Cookie 和 OAuth 回调在 HTTPS 测试域名验收。
+生产配置中 `SITE_URL` 指向博客，`SERVER_URL` 指向管理服务。各环境独立配置 GitHub OAuth App、回调地址和密钥。生产回调为 `https://blog.rorytech.com/api/comments/auth/github/callback`。GitHub 客户端密钥、`EMAIL_CODE_SECRET`、`TURNSTILE_SECRET` 和管理端专用的 `JWT_TOKEN` 放入 Worker Secrets，禁止写入博客构建产物。生产环境已验证 OAuth 流程 Cookie、取消回调和重复回调拒绝。
 
 登录和关联邮箱的验证码由评论 Worker 通过 [Resend](../blog-comments-api/README.md#resend-验证码邮件) 发送。先验证发信域名，再将 `EMAIL_FROM` 和 `RESEND_API_KEY` 配为 Worker Secrets。本地开发用模拟发件箱，自动化测试拦截 Resend 请求。同一环境内，发信和提交评论共用一组 `VITE_TURNSTILE_SITE_KEY` 和 `TURNSTILE_SECRET`，分别申请一次性令牌。
 
-生产环境可沿用已验证的 `mail.rorytech.com`。单独创建仅限该域名的 [Resend Sending access 密钥](https://resend.com/docs/dashboard/api-keys/permissions)，以便独立轮换。另建生产 Turnstile 组件，仅配置 `blog.rorytech.com`，[排除本地测试主机](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)。将公开站点密钥注入博客构建，私钥只放在生产评论 Worker。
+生产环境已配置仅限 `mail.rorytech.com` 发信的独立 [Resend Sending access 密钥](https://resend.com/docs/dashboard/api-keys/permissions)。生产 Turnstile 组件仅允许 `blog.rorytech.com`，公钥已写入博客生产构建变量，私钥仅存于生产评论 Worker。
 
 ## 5. 实施与验收
 
@@ -380,7 +380,7 @@ blog-comments-api/
 - **发信验证**使用 [Turnstile 官方测试密钥](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) 和隔离 D1，在 Chrome 完成首次获取、等待 30 秒、重发和登录。模拟令牌已被消费时，接口返回 403，发件箱无新邮件，320 px 页面保留邮箱和正文。正式域名和操作匹配由集成测试模拟，仍需在正式密钥下验收。
 - **GitHub 与故障**使用构建后的 Worker 和独立 Miniflare D1，模拟 GitHub 授权、换取身份及 Siteverify。验证取消授权、回复移到下一页后的定位和展开、父项隐藏、重名、账号关联、会话过期和重新登录后手动发布。另用浏览器注入故障，验证存储不可用、分包失败、列表超时、验证码失效、重复点击、异常返回和断线不重放。
 - **界面**在 Chrome 用同一组数据核对[改版前](./.scratch/style-qa/before/start-1280.png)、[改版后](./.scratch/style-qa/after/start-1280.png)、[邮箱输入](./.scratch/email-ui/after/email-734.png)、[六位验证码](./.scratch/email-ui/after/partial-734.png)、[手机验证码](./.scratch/email-ui/after/clock-390.png)、[选填联系方式](./.scratch/style-qa/after/contact-390.png)和[回复](./.scratch/style-qa/after/reply-390.png)。320–1440 px 共 17 个宽度检查了 7 种状态，另在 20 个宽度复查长正文、长昵称和超长邮箱，未见横向溢出。截图和 Chrome 联调脚本在 Git 忽略的 `.scratch/style-qa/` 和 `.scratch/email-ui/`。
-- **本地入口**复查了 [文章评论](http://localhost:5173/post/iOS-simulator-sync-pasteboard#comments) 和 [絮语回应](http://localhost:5173/thought/live-your-life#comments) 的公开读取、会话查询及邮箱表单。另在 `mailtest` 下通过真实 Turnstile 发送一封验证码，Resend 显示已投递，同一令牌再次验证返回 403。真实 GitHub 授权、HTTPS Cookie 和隔离测试域名仍待验收。
+- **本地入口**复查了 [文章评论](http://localhost:5173/post/iOS-simulator-sync-pasteboard#comments) 和 [絮语回应](http://localhost:5173/thought/live-your-life#comments) 的公开读取、会话查询及邮箱表单。另在 `mailtest` 下通过真实 Turnstile 发送一封验证码，Resend 显示已投递，同一令牌再次验证返回 403。本地结果不代表生产端到端验收。
 
 ### 登录版本地测量
 
@@ -443,10 +443,11 @@ curl -i 'http://localhost:5173/api/comments?path=%2Fthought%2Flive-your-life&pag
 - JS gzip 按构建分包估算，入口扣除共用翻篇模块后新增约 2.41 KB，列表 3.81 KB，表单及提交 3.11 KB，三者约 9.33 KB，超过 5 KB 目标。分包包含交互、错误隔离、文案和部分图标，未计独立共享依赖。提交逻辑已移出首包。表单 CSS 另计 1.18 KB。Turnstile 的 `api.js` 本次传输约 29.5 KB，不含验证框资源，仅准备发言时请求。
 - [桌面文章](./.scratch/comments-qa/post.png)、[手机回复](./.scratch/comments-qa/phone-reply.png) 使用设计稿数据。[真实回复](./.scratch/comments-qa/built-mobile.png) 使用本地 D1。截图和本次浏览器验证脚本留在 Git 忽略的 `.scratch/comments-qa/`。
 
-### 云端工作（未开始）
+### 云端验收与发布
 
-1. **部署隔离测试环境。** 先发布测试博客清单，配置独立 D1、密钥和管理域名 Access，再绑定域名和同源 Route。验证真实 Access 拦截、后台操作、带查询参数的请求、Turnstile、D1 扫描量、新发、改名、撤稿和回滚。复查首页、旧文章、游戏静态 API、真 404 和 PR 预览。
-2. **生产发布。** 测试环境验收后，先发布真实清单，执行迁移并在关闭提交时部署后端。确认管理端保护、公开读取、两种登录和拒绝匿名写入，再发布登录界面并开放提交。
+1. **已验证。** 生产 API 返回空列表和匿名会话，关闭提交时返回 503。匿名访问后台页面及管理 API 均跳转至 Access。使用现有 Cloudflare 账号通过 Access 后可见 Waline 登录页。
+2. **待发布。** 先注册 Waline 管理员。博客推送会自动构建，首次发布保持界面关闭，确认 `/comment-paths.json` 生效。再按[部署说明](../blog-comments-api/README.md#生产部署)开放提交和界面。
+3. **待验收。** 验证生产 GitHub 登录、Turnstile、真实邮件投递、发布、审核、回复和删除。复查新发、改名、撤稿、回滚、D1 扫描量及预览隔离。
 
 ### 浏览器验收
 
