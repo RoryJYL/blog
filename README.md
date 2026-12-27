@@ -29,6 +29,8 @@ pnpm images:sync --force # 同一 URL 换图后，重新获取所有尺寸
 
 ## 本地评论联调
 
+生产环境的发布顺序、登录验收和回滚步骤见[博客评论上线与回滚](./COMMENTS-RELEASE.md)。
+
 按 [评论服务说明](../blog-comments-api/README.md) 准备本地 D1 和测试密钥。从游客版升级也要在后端补齐 `EMAIL_CODE_SECRET` 并运行 `pnpm db:migrate`。两个项目都使用 Node.js 24，分别在两个终端启动。
 
 ```sh

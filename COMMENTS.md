@@ -6,7 +6,7 @@
 
 **上线目标是公开阅读、登录后发言。** 文章评论、絮语回应和所有回复统一支持 **GitHub OAuth 和邮箱验证码**。两条路径共用博客自己的 **Cookie + D1 Session**。暂不接 Apple，不开放游客发言，不设密码或独立注册页。读者能先写草稿，登录成功后由本人点发布。
 
-**下一步先注册管理员。** 在 [Waline 后台](https://comments-admin.rorytech.com/ui/) 通过 Cloudflare Access 后点「用户注册」，首个账号会成为管理员。生产 API 已支持读取和认证，评论提交仍关闭。发布顺序见[后端部署说明](../blog-comments-api/README.md#生产部署)。
+**管理员已注册。下一步先发布路径清单。** 博客推送到 `main` 会自动构建，首次发布保持评论界面和提交关闭。操作步骤、账号关联顺序和回滚命令见[博客评论上线与回滚](./COMMENTS-RELEASE.md)。
 
 - **发言流程**沿用[登录交互稿](./.scratch/comment-login/index.html)，视觉和文案以第 2 节的实际组件为准。可看[首次登录与回访](./.scratch/comment-login/flow.png)、[邮箱原地验证](./.scratch/comment-login/email-flow.png)、[桌面](./.scratch/comment-login/desktop.png)和[手机](./.scratch/comment-login/reply.png)。离线稿仅模拟交互，演示码 `246810` 仅限该稿，开发和线上服务均不得接受固定通用码。
 - **只读布局**沿用[文章评论](./.scratch/comments-design/post.png)、[絮语列表](./.scratch/comments-design/list.png)和[絮语回应](./.scratch/comments-design/thought.png)。旧稿的游客表单已废弃。设计稿均在 Git 忽略的 `.scratch/` 下，换工作目录后可按第 2 节还原。
@@ -446,7 +446,7 @@ curl -i 'http://localhost:5173/api/comments?path=%2Fthought%2Flive-your-life&pag
 ### 云端验收与发布
 
 1. **已验证。** 生产 API 返回空列表和匿名会话，关闭提交时返回 503。匿名访问后台页面及管理 API 均跳转至 Access。使用现有 Cloudflare 账号通过 Access 后可见 Waline 登录页。
-2. **待发布。** 先注册 Waline 管理员。博客推送会自动构建，首次发布保持界面关闭，确认 `/comment-paths.json` 生效。再按[部署说明](../blog-comments-api/README.md#生产部署)开放提交和界面。
+2. **待发布。** 已确认生产 D1 有 1 位 Waline 管理员。按[上线清单](./COMMENTS-RELEASE.md)先发布并核对 `/comment-paths.json`，再开放提交和界面。
 3. **待验收。** 验证生产 GitHub 登录、Turnstile、真实邮件投递、发布、审核、回复和删除。复查新发、改名、撤稿、回滚、D1 扫描量及预览隔离。
 
 ### 浏览器验收
