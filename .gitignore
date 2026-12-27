@@ -43,4 +43,8 @@ yarn-error.log*
 
 # local scratch (screenshots, throwaway browser profiles)
 .scratch
+
+# Keep handoff notes, plans, test reports and runbooks in /docs/.
 /docs/
+/COMMENTS.md
+/COMMENTS-RELEASE.md

@@ -29,8 +29,6 @@ pnpm images:sync --force # 同一 URL 换图后，重新获取所有尺寸
 
 ## 本地评论联调
 
-生产环境的发布顺序、登录验收和回滚步骤见[博客评论上线与回滚](./COMMENTS-RELEASE.md)。
-
 按 [评论服务说明](../blog-comments-api/README.md) 准备本地 D1 和测试密钥。从游客版升级也要在后端补齐 `EMAIL_CODE_SECRET` 并运行 `pnpm db:migrate`。两个项目都使用 Node.js 24，分别在两个终端启动。
 
 ```sh
@@ -43,11 +41,21 @@ pnpm --dir ../blog-comments-api dev --mode blog
 
 从 [絮语列表](http://localhost:5173/thoughts) 点击「回应」，或打开 [文章评论](http://localhost:5173/post/iOS-simulator-sync-pasteboard#comments)。请使用 `localhost:5173`，Worker 会校验来源并从博客读取 [已发布路径清单](http://localhost:5173/comment-paths.json)。管理后台在 [127.0.0.1:8789/ui/](http://127.0.0.1:8789/ui/)。
 
-公开阅读无需登录。点「写回应」或「回复」后可先写正文，再用 `reader@example.test` 登录，从 [Local Explorer](http://127.0.0.1:8789/cdn-cgi/local/explorer) 的模拟发件箱读取本次验证码。确认公开昵称后手动发布。GitHub 登录需要在后端单独配置 OAuth App，联调回调地址为 `http://localhost:5173/api/comments/auth/github/callback`。接口、草稿恢复和本地验收见 [COMMENTS.md](./COMMENTS.md)。
+公开阅读无需登录。点「写回应」或「回复」后可先写正文，再用 `reader@example.test` 登录，从 [Local Explorer](http://127.0.0.1:8789/cdn-cgi/local/explorer) 的模拟发件箱读取本次验证码。确认公开昵称后手动发布。GitHub 登录需要在后端单独配置 OAuth App，联调回调地址为 `http://localhost:5173/api/comments/auth/github/callback`。
 
 开发环境通过 [.env.development](./.env.development) 开启评论并使用 Turnstile 公开测试密钥。单独开发博客时可用 `VITE_COMMENTS_ENABLED=false pnpm dev` 隐藏入口。普通构建默认关闭界面，仍生成清单。启用界面需在构建时提供 `VITE_COMMENTS_ENABLED=true` 和对应环境的 `VITE_TURNSTILE_SITE_KEY`。私钥只配置在评论 Worker。
 
 评论默认归属当前 URL。改文件名时，用 frontmatter 的 `commentPath` 保留旧键，并在 [重定向表](./public/_redirects) 添加旧 URL 到新 URL 的跳转。草稿不进入清单，非法或重复的键会中止构建。
+
+### 评论编辑器测试
+
+两个项目都安装依赖后，在装有 Chrome 的机器上从博客目录运行。测试使用本地构建产物和隔离的 D1，模拟外部请求。
+
+```sh
+pnpm --dir ../blog-comments-api build
+VITE_COMMENTS_ENABLED=true VITE_TURNSTILE_SITE_KEY=1x00000000000000000000BB pnpm build
+pnpm test:comments:browser
+```
 
 ### 本地测试真实邮件
 

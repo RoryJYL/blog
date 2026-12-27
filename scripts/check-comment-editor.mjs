@@ -10,7 +10,7 @@ assert.ok(
   readFileSync(`build/client${article}/index.html`, 'utf8').includes(
     'id="comments"',
   ),
-  '请先按 COMMENTS.md 第 5 节构建启用评论的博客和本地 Worker',
+  '请先按 README.md 的「评论编辑器测试」一节构建启用评论的博客和本地 Worker',
 )
 const draft = '保留这段未发布的正文'
 const button = (page, name) => page.getByRole('button', { name, exact: true })
