@@ -35,8 +35,8 @@ async function forward(route, app) {
   })
 }
 
-async function fixture(t) {
-  const app = await setup(t)
+async function fixture(t, overrides) {
+  const app = await setup(t, overrides)
   app.network.manifest = () => Response.json([article])
   const browser = await chromium.launch({ channel: 'chrome' })
   t.after(() => browser.close())
@@ -120,6 +120,21 @@ test('首次发言必须自行填写昵称，回访沿用已确认的署名', as
     '手填昵称',
   )
   assert.equal(await name.count(), 0)
+})
+
+test('绑定的博主无需填写昵称，首次发言即使用 Rory 署名', async (t) => {
+  const { signIn, open } = await fixture(t, { AUTHOR_READER_ID: 'author' })
+  await signIn(null, 'author')
+  const page = await open()
+  const identity = button(page, '发言身份及联系方式')
+  assert.equal(await identity.textContent(), 'Rory')
+  assert.equal(await page.getByLabel('公开昵称').count(), 0)
+  await button(page, '发布评论').click()
+  await page.getByText('发布成功').waitFor()
+  assert.equal(
+    await page.locator('#comments strong.italic').textContent(),
+    'Rory',
+  )
 })
 
 test('切换账号后，旧编辑器不能发言或发起关联，确认新署名后才写入', async (t) => {
