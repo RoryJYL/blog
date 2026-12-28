@@ -7,7 +7,7 @@ https://blog.rorytech.com —— Rory 的个人博客。纯静态站点，没有
 | 层     | 选型                                                                                        |
 | ------ | ------------------------------------------------------------------------------------------- |
 | 框架   | [React Router](https://reactrouter.com/) 8（framework mode，`ssr: false` + 全量 prerender） |
-| 构建   | Vite 7                                                                                      |
+| 构建   | Vite 8（Rolldown 打包，Oxc 转换和压缩 JS）                                                  |
 | 内容层 | [Velite](https://velite.js.org/)（`content/` 下的 MDX）                                     |
 | 样式   | Tailwind CSS 4（`@tailwindcss/vite`）                                                       |
 | 托管   | Cloudflare Workers Static Assets                                                            |

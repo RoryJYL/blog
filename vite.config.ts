@@ -76,6 +76,10 @@ export default defineConfig(({ mode, command }) => {
       reactRouter(),
       svgr(),
     ],
+    // 开发时预扫路由依赖，避免首次切页触发二次预构建和 504。
+    optimizeDeps: {
+      entries: ['app/entry.client.tsx', 'app/root.tsx', 'app/routes/*.tsx'],
+    },
     server: {
       proxy: {
         '^/api/comments(?:/|[?]|$)': {
