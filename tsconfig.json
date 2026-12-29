@@ -17,7 +17,6 @@
     "allowImportingTsExtensions": true,
     "types": ["node", "vite/client", "@react-router/node"],
     "rootDirs": [".", "./.react-router/types"],
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./*"],
       "@app/*": ["./app/*"]
